@@ -184,6 +184,11 @@
   .sidebar button, .sidebar .sideSectionText, .sidebar .sideSectionText small { white-space: nowrap; }
   .sidebar button { padding-left: .6rem; padding-right: .6rem; }
   .sideNav, .sideGroup { gap: .75rem; }
+  .navToggle { display: none; }
+  .navBackdrop { display: none; }
+  .navToggle .navBars { display: flex; flex-direction: column; gap: 5px; }
+  .navToggle .navBars span { display: block; width: 22px; height: 2px; border-radius: 2px; background: #e8b84a; transition: transform .2s ease, opacity .2s ease; }
+  .navToggleLabel { font-family: "Cinzel", Georgia, serif; text-transform: uppercase; letter-spacing: .04em; }
   .chanceMain, .chanceOneIn { display: inline-block; white-space: nowrap; }
   .nameCell { display: flex; align-items: center; gap: .5rem; }
   .nameCell .icon { flex: 0 0 28px; width: 28px; height: 28px; margin: 0; object-fit: contain; object-position: center; align-self: center; }
@@ -212,6 +217,21 @@
   .calcDetails ul { margin: 0; padding-left: 1.2rem; color: #9fb0c3; font-size: .85rem; line-height: 1.5; }
   .calcCard span { color: #837aa0; font-size: .85rem; }
   .calcCard strong { color: #e8b84a; font-family: "Cinzel", Georgia, serif; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .dcMobInfo { grid-column: 1 / -1; }
+  .dcMobHead { display: flex; align-items: center; gap: .7rem; margin-bottom: .65rem; }
+  .dcMobHead .icon { width: 40px; height: 40px; margin: 0; flex: 0 0 auto; }
+  .dcMobStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .15rem 1rem; margin-bottom: .7rem; }
+  .dcMobStat { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .35rem 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .dcMobStat span { color: #837aa0; font-size: .8rem; }
+  .dcMobInfo .dyn { color: #e8b84a; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dcMobNone { color: #837aa0; font-weight: 400; }
+  .dcMobDefHead { margin: 0 0 .4rem; color: #837aa0; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+  .dcMobDefs { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: .45rem; }
+  .dcMobDef { display: flex; flex-direction: column; gap: .15rem; padding: .5rem .65rem; background: rgba(8,6,14,.7); border: 1px solid #322b47; border-radius: 10px; }
+  .dcMobDef.on { border-color: rgba(232,184,74,.75); }
+  .dcMobDef span { color: #837aa0; font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; }
+  .dcMobDef strong { color: #e8b84a; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .dcMobNote { margin-top: .55rem; color: #9fb0c3; font-size: .85rem; line-height: 1.45; }
   .quickLinks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
   .quickCard { display: flex; flex-direction: column; gap: .35rem; padding: 1rem 1.1rem; background: #1e1a2e; border: 1px solid #322b47; border-radius: 14px; text-decoration: none; }
   .quickCard strong { color: #e8b84a; font-family: "Cinzel", Georgia, serif; }
@@ -236,24 +256,106 @@
     .sidebar:hover .sideSectionText, .sidebar:has(:focus-visible) .sideSectionText, .sidebar:hover .sideLeaf, .sidebar:has(:focus-visible) .sideLeaf { opacity: 1; transition-delay: .08s; }
     .sidebar:hover .leafList, .sidebar:has(:focus-visible) .leafList { max-height: 22rem; opacity: 1; margin-top: -.2rem; margin-bottom: -.2rem; padding-top: .3rem; padding-bottom: .3rem; padding-right: .3rem; }
     .sidebar:hover button, .sidebar:has(:focus-visible) button { padding-left: .6rem; padding-right: .6rem; }
+    .sidebar .sideLeaf { background: rgba(255,255,255,.035); border-color: rgba(212,168,67,.3); color: #d5cfe8; border-radius: 12px; }
+    .sidebar .sideLeaf:hover { background: rgba(255,255,255,.07); color: #f0eef5; }
+    .sidebar .sideLeaf.active { background: rgba(212,168,67,.2); border-color: rgba(212,168,67,.6); color: #f4d98a; }
+    .sidebar .sideLeaf .sideIcon { opacity: .92; }
   }
-  @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar *, .navToggle, .navToggle * { transition: none !important; } .sidebar.open { animation: none !important; } }
   @media (max-width: 900px) {
-    body { padding: 2rem 1rem; }
-    .sidebar { border-left: 1px solid #322b47; border-radius: 14px; }
+    body { padding: 4.5rem 1rem 2rem; }
+    body.navOpen { overflow: hidden; }
+    .navToggle { display: flex; align-items: center; gap: .7rem; padding: .65rem 1rem; justify-self: start; position: fixed; top: 1rem; left: 1rem; z-index: 60; }
+    .navToggle.open { border-color: #f4d98a; background: rgba(212,168,67,.16); }
+    .navToggle.open .navBars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .navToggle.open .navBars span:nth-child(2) { opacity: 0; }
+    .navToggle.open .navBars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .navBackdrop.open { display: block; position: fixed; inset: 0; z-index: 54; background: rgba(4,2,10,.66); }
+    .sidebar:not(.open) { display: none; }
+    .sidebar.open { position: fixed; top: 0; left: 0; bottom: 0; width: 100vw; height: auto; max-height: none; z-index: 55; overflow-y: auto; border-left: 1px solid #322b47; border-radius: 0; padding: 4.75rem .75rem .75rem; box-shadow: 16px 0 40px -12px rgba(0,0,0,.75); animation: navIn .18s ease-out; }
+    .leafList { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-left: 0; padding-left: 0; border-left: none; }
+    .sideLeaf { width: auto; min-width: 0; white-space: normal; line-height: 1.25; }
+    .sidebar.open .sideLeaf { background: rgba(255,255,255,.035); border-color: rgba(212,168,67,.3); color: #d5cfe8; font-size: .92rem; padding: .55rem .7rem; border-radius: 12px; }
+    .sidebar.open .sideLeaf:hover { background: rgba(255,255,255,.07); color: #f0eef5; }
+    .sidebar.open .sideLeaf.active { background: rgba(212,168,67,.2); border-color: rgba(212,168,67,.6); color: #f4d98a; }
+    .sidebar.open .sideLeaf .sideIcon { opacity: .92; }
+    @keyframes navIn { from { transform: translateX(-24px); opacity: .4; } to { transform: none; opacity: 1; } }
     .mainColumn { max-width: none; }
     .appLayout { grid-template-columns: 1fr; min-height: 0; }
-    .sidebar { position: static; height: auto; max-height: none; overflow-y: visible; }
     .sideNav { min-height: 0; }
-    .leafList { flex-direction: row; flex-wrap: wrap; margin-left: 0; padding-left: 0; border-left: none; }
-    .sideLeaf { width: auto; }
   }
+  .petControls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin: 1rem 0; }
+  .petControls label { display: block; font-size: .8rem; color: var(--text-faint); margin-bottom: .25rem; }
+  .petControls input { width: min(22rem, 100%); }
+  .petsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin: 0 0 1.25rem; align-items: stretch; grid-auto-rows: auto; }
+  .petGroupTitle { margin: 1.75rem 0 .3rem; color: var(--gold); font-family: var(--font-head); font-size: 1.15rem; }
+  .petGroupTitle span { color: var(--text-dim); font-family: var(--font-body); font-size: .85rem; font-weight: 400; }
+  .petGroup:first-child .petGroupTitle { margin-top: .25rem; }
+  .petGroupSub { margin: 0 0 .8rem; }
+  .petCard { display: flex; flex-direction: column; gap: .6rem; padding: 1rem 1.1rem; }
+  .petHead { display: flex; align-items: center; gap: .9rem; }
+  .petImg { width: 72px; height: 72px; flex: 0 0 auto; object-fit: contain; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .petHead h3 { margin: 0; font-size: 1.05rem; }
+  .petDesc { margin: 0; color: var(--text-faint); font-size: .88rem; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .petMore { margin: 0; font-size: .82rem; }
+  .petDropsWrap { margin-top: auto; display: flex; flex-direction: column; gap: .35rem; }
+  .petDropsHead { margin: 0; color: var(--text-dim); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+  .petDrops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+  .petDrops li { display: flex; align-items: center; gap: .5rem; padding: .4rem .6rem; background: var(--panel-inset); border: 1px solid var(--line); border-radius: var(--radius-cell); }
+  .petDrops .icon { width: 26px; height: 26px; margin: 0; flex: 0 0 auto; }
+  .petDrops a { flex: 1; min-width: 0; }
+  .petChance { color: var(--gold); font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .petNoDrops { margin: 0; }
+  /* Theme layer: shared design tokens and component unification across all views. */
+  :root {
+    --bg: #08060e;
+    --panel: #1e1a2e;
+    --panel-inset: rgba(8,6,14,.7);
+    --line: #322b47;
+    --gold: #e8b84a;
+    --gold-strong: #d4a843;
+    --gold-pale: #f4d98a;
+    --text: #b7afce;
+    --text-bright: #f0eef5;
+    --text-dim: #837aa0;
+    --text-faint: #9fb0c3;
+    --radius-panel: 14px;
+    --radius-cell: 10px;
+    --shadow-panel: 0 4px 16px -6px rgba(0,0,0,.55), inset 0 1px 0 0 rgba(255,255,255,.06);
+    --shadow-pop: 0 12px 32px rgba(0,0,0,.5);
+    --font-head: "Cinzel", Georgia, serif;
+    --font-body: "Inter", system-ui, sans-serif;
+  }
+  body { background-color: var(--bg); color: var(--text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-head); }
+  ::selection { background: rgba(212,168,67,.35); color: var(--text-bright); }
+  :focus-visible { outline: 2px solid rgba(212,168,67,.8); outline-offset: 2px; }
+  .controls, #tableWrap, .calcGroup, .calcDetails, .rtRow, .rtBis, .stBranch, .quickCard, .calcCard, .petCard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel); }
+  .sidebar { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow-panel); }
+  .rtCell, .stAb, .dcMobDef, .rtGroup, .stIcon { background: var(--panel-inset); border: 1px solid var(--line); border-radius: var(--radius-cell); }
+  table { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-cell); }
+  th { background: var(--panel); color: var(--gold-strong); }
+  .exchangeTip, .stTip { background: var(--panel); border: 1px solid rgba(232,184,74,.55); border-radius: var(--radius-panel); box-shadow: var(--shadow-pop); color: var(--text); }
+  select, input[type="search"], input[type="number"], input[type="text"] { background-color: var(--panel-inset); border: 1px solid var(--line); border-radius: var(--radius-cell); color: var(--text); padding: .4rem .6rem; }
+  select:focus, input:focus { border-color: rgba(212,168,67,.7); outline: none; box-shadow: 0 0 0 2px rgba(212,168,67,.18); }
+  .controls label, .calcGrid label, .rtBar label, .stBar label, .stIO label { color: var(--text-faint); font-size: .8rem; }
+  .rtStyle.active { border-color: var(--gold); background: rgba(232,184,74,.18); color: #fff; }
+  .stAb.on, .stAb.on .stIcon { border-color: rgba(232,184,74,.8); }
+  #toolsView :is(#dcType, #dcStyle, #dcLevel, #dcAccLevel, #dcGear, #dcAccGear, #dcDefLevel) { border-color: var(--gold-strong); box-shadow: 0 0 0 1px rgba(212,168,67,.35); }
+  #toolsView :is(#dcType, #dcStyle, #dcLevel, #dcAccLevel, #dcGear, #dcAccGear, #dcDefLevel):focus { border-color: var(--gold-pale); box-shadow: 0 0 0 2px rgba(212,168,67,.5); }
+  progress { accent-color: var(--gold-strong); }
+  html { scrollbar-color: rgba(212,168,67,.55) var(--bg); }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { border-color: var(--bg); }
+  ::-webkit-scrollbar-corner { background: var(--bg); }
 </style>
 </head>
 <body>
 <div class="appLayout">
+<button type="button" class="navToggle" id="navToggle" aria-expanded="false" aria-controls="sideNav" aria-label="Open navigation menu"><span class="navBars" aria-hidden="true"><span></span><span></span><span></span></span><span class="navToggleLabel">Menu</span></button>
+<div class="navBackdrop" id="navBackdrop"></div>
 <aside class="sidebar">
-<nav class="sideNav" aria-label="Kaetram Keystone sections">
+<nav class="sideNav" id="sideNav" aria-label="Kaetram Keystone sections">
 <button type="button" class="sideSectionHeader sideHome active" data-section="home" aria-current="page"><img class="sectionIcon" src="https://wiki.kaetram.com/favicon.svg" alt=""><span class="sideSectionText"><strong>Overview</strong><small>Home and quick links</small></span></button>
 <div class="sideGroup">
 <button type="button" class="sideSectionHeader" data-section="combat"><img class="sectionIcon" src="https://wiki.kaetram.com/skills/magic.png" alt=""><span class="sideSectionText"><strong>Combat Farming</strong><small>Drop, boss and XP tables</small></span></button>
@@ -273,6 +375,12 @@
 <button type="button" class="sideLeaf" data-section="life" data-tab="fishing"><img class="sideIcon" src="https://wiki.kaetram.com/skills/fishing.png" alt="">Fishing</button>
 <button type="button" class="sideLeaf" data-section="life" data-tab="foraging"><img class="sideIcon" src="https://wiki.kaetram.com/skills/foraging.png" alt="">Foraging</button>
 <button type="button" class="sideLeaf" data-section="life" data-tab="lumberjacking"><img class="sideIcon" src="https://wiki.kaetram.com/skills/lumberjacking.png" alt="">Lumberjacking</button>
+</div>
+</div>
+<div class="sideGroup">
+<button type="button" class="sideSectionHeader" data-section="infos"><img class="sectionIcon" src="https://wiki.kaetram.com/sprites/items/enchantedbookpet.png" alt=""><span class="sideSectionText"><strong>Infos</strong><small>Useful knowledge</small></span></button>
+<div class="leafList">
+<button type="button" class="sideLeaf" data-section="infos" data-tab="pets"><img class="sideIcon" src="https://wiki.kaetram.com/sprites/items/ratpet.png" alt="">Pet List</button>
 </div>
 </div>
 <div class="sideGroup">
@@ -312,7 +420,7 @@
 
 <section id="toolsView" aria-label="Damage Calculator" hidden>
 <h2>Damage Calculator</h2>
-<p class="note">Plug in your combat stats, weapon, and target to see your max hit, hit chance, expected damage per attack, and DPS. Uses the full formulas from the Kaetram Wiki combat, accuracy, strength, defense, archery and magic pages.</p>
+<p class="note">Plug in your combat stats, weapon, and target to see your max hit, hit chance, expected damage per attack, and DPS. Pick a mob or boss in the Target group to fill in its Defense level and defensive bonus automatically. Uses the full formulas from the Kaetram Wiki combat, accuracy, strength, defense, archery and magic pages.</p>
 <div class="calcGroups">
 <fieldset class="calcGroup" data-types="melee archery magic"><legend>Attacker</legend><div class="calcGrid">
 <div class="calcField" data-types="melee archery magic"><label for="dcType"><span id="dcTypeLabel">Attack type</span></label><select id="dcType"><option value="melee">Melee</option><option value="archery">Archery</option><option value="magic">Magic</option></select></div>
@@ -335,10 +443,13 @@
 <div class="calcField" data-types="magic"><label for="dcMana"><span id="dcManaLabel">Mana</span></label><select id="dcMana"><option value="1">Has mana</option><option value="0">Out of mana, max hit / 8</option></select></div>
 </div></fieldset>
 <fieldset class="calcGroup" data-types="melee archery magic"><legend>Target</legend><div class="calcGrid">
+<div class="calcField" data-types="melee archery magic"><label for="dcMobSearch"><span id="dcMobSearchLabel">Search mobs and bosses</span></label><input id="dcMobSearch" type="search" placeholder="e.g. goblin, dragon, queen"></div>
+<div class="calcField" data-types="melee archery magic"><label for="dcMob"><span id="dcMobLabel">Target mob or boss</span></label><select id="dcMob"><option value="">Manual target</option></select></div>
+<div class="calcField dcMobInfo" data-types="melee archery magic" id="dcMobInfo"></div>
 <div class="calcField" data-types="melee archery magic"><label for="dcTarget"><span id="dcTargetLabel">Target</span></label><select id="dcTarget"><option value="monster">Monster</option><option value="player">Player</option></select></div>
 <div class="calcField" data-types="melee archery magic"><label for="dcDefStance"><span id="dcDefStanceLabel">Target style</span></label><select id="dcDefStance"><option value="std">Standard</option><option value="defensive">Defensive</option><option value="long">Long Range</option><option value="focused">Focused (magic)</option><option value="unarmed">Unarmed</option></select></div>
-<div class="calcField" data-types="melee archery magic"><label for="dcDefLevel"><span id="dcDefLevelLabel">Target defense level</span></label><input id="dcDefLevel" type="number" min="0" step="1" value="1"></div>
-<div class="calcField" data-types="melee archery magic"><label for="dcDefGear"><span id="dcDefGearLabel">Target defense bonus (style stat)</span></label><input id="dcDefGear" type="number" min="-64" step="1" value="0"></div>
+<div class="calcField" data-types="melee archery magic"><label for="dcDefLevel"><span id="dcDefLevelLabel">Target defense level</span></label><input id="dcDefLevel" type="number" min="-20" step="1" value="1"></div>
+<div class="calcField" data-types="melee archery magic"><label for="dcDefGear"><span id="dcDefGearLabel">Target defense bonus (style stat)</span></label><input id="dcDefGear" type="number" min="-200" step="1" value="0"></div>
 <div class="calcField" data-types="melee archery magic"><label for="dcDefMod"><span id="dcDefModLabel">Target defense modifier</span></label><select id="dcDefMod"><option value="1">None, x1.00</option><option value="1.1">Defense Boost, x1.10</option><option value="1.2">Super Boost, x1.20</option><option value="1.3">Blessing, x1.30</option><option value="0.7">Terror / Freezing, x0.70</option></select></div>
 <div class="calcField" data-types="melee archery magic"><label for="dcProtect"><span id="dcProtectLabel">Target protection</span></label><select id="dcProtect"><option value="0">None</option><option value="1">Protect from this attack type</option></select></div>
 </div></fieldset>
@@ -351,6 +462,14 @@
 </div>
 <div class="calcDetails"><h3>Details</h3><ul><li id="dcDetail"></li></ul><ul id="dcHints"></ul></div>
 <div class="calcDetails calcDisclaimer"><h3>Disclaimer</h3><p>This calculator is built from the formulas and values published on the Kaetram Wiki. The in-game formulas are not available, so results may not be 100% accurate and can differ from what you see in the game.</p></div>
+</section>
+
+<section id="petsView" aria-label="Pet List" hidden>
+<h2>Pet List</h2>
+<p class="note">Every pet in the game (104 items), with its wiki description and artwork up top. Below each pet, the mobs and bosses that can drop it are listed with their drop chance. Pets from vendors, events, gathering, or lootboxes have no mob drops to list. Pets are grouped with dropped pets first, then purchased pets, life skill pets, event pets, and finally unobtainable and exclusive pets.</p>
+<div class="petControls"><div><label for="petsSearch">Search pets</label><input id="petsSearch" type="search" placeholder="e.g. slime, dragon, eye"></div></div>
+<div id="petsGrid"></div>
+<div class="calcDetails calcDisclaimer"><h3>Disclaimer</h3><p>Pet descriptions and rarity come from the Kaetram Wiki item pages. Drop chances come from the same embedded drop tables the Combat Farming pages use, so a pet with no listed drops may still be obtainable from a mob whose table this site does not track.</p></div>
 </section>
 
 <section id="routerView" aria-label="Progression Guide" hidden>
@@ -714,7 +833,8 @@ function syncViewUi() {
   document.getElementById('toolsView').hidden = !(activeSection === 'tools' && activeTab === 'damage')
   document.getElementById('routerView').hidden = !(activeSection === 'tools' && activeTab === 'router')
   document.getElementById('skillView').hidden = !(activeSection === 'tools' && activeTab === 'skills')
-  document.getElementById('toolkitView').hidden = activeSection === 'home' || activeSection === 'tools'
+  document.getElementById('petsView').hidden = !(activeSection === 'infos' && activeTab === 'pets')
+  document.getElementById('toolkitView').hidden = activeSection === 'home' || activeSection === 'tools' || activeSection === 'infos'
   document.getElementById('combatTabs').hidden = activeSection !== 'combat'
   document.getElementById('lifeTabs').hidden = activeSection !== 'life'
   for (const button of document.querySelectorAll('.sideSectionHeader')) {
@@ -753,7 +873,7 @@ function setView(section, tab) {
   syncViewUi()
   render()
   window.scrollTo({ top: 0 })
-  for (const id of ['homeView', 'toolsView', 'skillView', 'routerView', 'tableWrap']) {
+  for (const id of ['homeView', 'toolsView', 'petsView', 'skillView', 'routerView', 'tableWrap']) {
     const el = document.getElementById(id)
     el.classList.remove('enter')
     void el.offsetWidth
@@ -767,6 +887,8 @@ function openSection(section) {
     setView('combat', COMBAT_TABS.includes(activeTab) ? activeTab : 'band1')
   } else if (section === 'life') {
     setView('life', LIFE_TABS.includes(activeTab) ? activeTab : 'life-all')
+  } else if (section === 'infos') {
+    setView('infos', 'pets')
   } else if (section === 'tools') {
     setView('tools', 'damage')
   } else {
@@ -780,7 +902,7 @@ function render() {
   document.getElementById('minQty').disabled = document.getElementById('sellMethod').value !== 'market'
   document.getElementById('bossClearWrap').hidden = activeTab !== 'bosses'
   document.getElementById('toolkitView').classList.toggle('noPrices', activeTab === 'xp')
-  if (activeSection === 'home' || activeSection === 'tools') return
+  if (activeSection === 'home' || activeSection === 'tools' || activeSection === 'infos') return
   rebuildPrices()
   const search = document.getElementById('searchBox').value.trim().toLowerCase()
   const wrap = document.getElementById('tableWrap')
@@ -1236,6 +1358,29 @@ function init() {
   heroLogo.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setView('home') }
   })
+  const navToggle = document.getElementById('navToggle')
+  const sidebar = document.querySelector('.sidebar')
+  const navBackdrop = document.getElementById('navBackdrop')
+  /** Set the mobile navigation drawer open or closed and sync the burger button, backdrop, and scroll lock. */
+  function setNavOpen(open) {
+    sidebar.classList.toggle('open', open)
+    navToggle.classList.toggle('open', open)
+    navBackdrop.classList.toggle('open', open)
+    document.body.classList.toggle('navOpen', open)
+    navToggle.setAttribute('aria-expanded', String(open))
+    navToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu')
+  }
+  navBackdrop.addEventListener('click', () => setNavOpen(false))
+  navToggle.addEventListener('click', () => setNavOpen(!sidebar.classList.contains('open')))
+  sidebar.addEventListener('click', (event) => {
+    if (event.target.closest('button')) setNavOpen(false)
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && sidebar.classList.contains('open')) {
+      setNavOpen(false)
+      navToggle.focus()
+    }
+  })
   document.getElementById('refreshButton').addEventListener('click', refreshLivePrices)
   document.addEventListener('mouseover', (event) => {
     const target = event.target.closest ? event.target.closest('[data-exchange-slug]') : null
@@ -1301,6 +1446,73 @@ init()
       ['standard', 'Standard', { focused: false }],
       ['long', 'Long Range', { focused: false }],
     ],
+  }
+  const DC_MOBS = [['aero-spooder','Aero Spooder',0,20,29,14,45,37,-9,-11,32,'/sprites/mobs/spideraero.png'],['albino-mouse','Albino Mouse',0,24,null,12,8,10,-12,-14,6,'/sprites/mobs/whitemouse.png'],['amethyst-gemling','Amethyst Gemling',0,14,null,20,15,20,-13,10,18,'/sprites/mobs/amethystmob.png'],['angry-rooster','Angry Rooster',0,12,21,13,8,19,11,-14,13,'/sprites/mobs/rooster.png'],['ant-queen','Ant Queen',1,175,194,65,85,95,95,65,45,'/sprites/bosses/queenant.png'],['aqua-spooder','Aqua Spooder',0,20,29,14,45,37,-9,-11,32,'/sprites/mobs/spideraqua.png'],['ascended-snowman','Ascended Snowman',0,28,50,26,13,10,-10,-15,0,'/sprites/mobs/snowman2.png'],['axinite-gemling','Axinite Gemling',0,11,null,10,32,35,-17,-8,33,'/sprites/mobs/axinitemob.png'],['baby-spooder','Baby Spooder',0,13,null,10,33,30,-15,-13,27,'/sprites/mobs/babyspider.png'],['balonus-the-cephalord','Balonus, The Cephalord',1,375,277,58,88,98,93,100,128,'/sprites/bosses/squid.png'],['bandit','Bandit',0,14,null,12,9,40,20,-4,12,'/sprites/mobs/redguard.png'],['batterfly','Batterfly',0,1,null,-10,-14,-16,-68,-56,-19,'/sprites/mobs/bat.png'],['beryl-gemling','Beryl Gemling',0,0,null,0,1,1,0,1,0,'/sprites/mobs/berylmob.png'],['black-pirate-skeleton','Black Pirate Skeleton',0,15,null,13,25,29,-9,-12,29,'/sprites/mobs/blackpirateskeleton.png'],['blood-crow','Blood Crow',0,75,127,60,35,5,25,45,30,'/sprites/mobs/bloodcrow.png'],['blue-preta','Blue Preta',0,37,63,20,47,42,45,35,15,'/sprites/mobs/bluepreta.png'],['boar','Boar',0,3,null,0,-106,-97,-82,-54,-48,'/sprites/mobs/tutorialboar.png'],['body-spooder','Body Spooder',0,20,29,14,45,37,-9,-11,32,'/sprites/mobs/spiderbody.png'],['brown-mouse','Brown Mouse',0,6,11,6,0,-5,-10,-15,5,'/sprites/mobs/brownmouse.png'],['cactus','Cactus',0,6,11,6,-12,-16,24,21,-8,'/sprites/mobs/cactus.png'],['cerulean-dragon','Cerulean Dragon',0,49,58,22,19,17,33,-10,15,'/sprites/mobs/dragonblue.png'],['chest','Chest',0,39,null,13,30,30,30,30,30,'/sprites/mobs/mimic.png'],['chick','Chick',0,1,4,0,-69,-69,-69,-69,-69,'/sprites/mobs/chick.png'],['cinnabar-oreling','Cinnabar Oreling',0,10,null,9,20,31,-10,25,30,'/sprites/mobs/cinnabarmob.png'],['citrine-gemling','Citrine Gemling',0,18,null,16,25,30,8,0,31,'/sprites/mobs/citrinemob.png'],['clam','Clam',0,15,38,30,23,25,25,6,22,'/sprites/mobs/clam.png'],['coal-oreling','Coal Oreling',0,1,null,0,3,3,-1,1,2,'/sprites/mobs/coalmob.png'],['cobra','Cobra',0,33,48,16,19,24,18,-8,14,'/sprites/mobs/cobra.png'],['cockroach','Cockroach',0,24,36,19,25,27,-15,-14,26,'/sprites/mobs/cockroach.png'],['coconut-man','Coconut Man',0,13,22,6,24,32,-4,-6,4,'/sprites/mobs/coconutman.png'],['copper-oreling','Copper Oreling',0,1,null,1,1,2,0,0,3,'/sprites/mobs/coppermob.png'],['corrupted-bat','Corrupted Bat',0,4,null,4,2,-3,5,-7,2,'/sprites/mobs/smalldevil.png'],['cow','Cow',0,6,9,12,2,2,2,-2,2,'/sprites/mobs/cow.png'],['cow-warrior','Cow Warrior',0,17,28,10,8,19,11,-14,13,'/sprites/mobs/cowwarrior.png'],['crab','Crab',0,0,null,-2,-18,-34,-30,-58,-46,'/sprites/mobs/crab.png'],['crimson-dragon','Crimson Dragon',0,61,84,39,23,27,40,10,20,'/sprites/mobs/dragonred.png'],['crystal-scorpion','Crystal Scorpion',0,33,58,30,35,23,7,2,32,'/sprites/mobs/crystalscorpion.png'],['cursed-chicken','Cursed Chicken',0,20,44,24,24,35,25,2,31,'/sprites/mobs/cursedchicken.png'],['cursed-golem','Cursed Golem',0,81,111,55,70,56,26,30,65,'/sprites/mobs/golemcursed.png'],['dark-mage','Dark Mage',0,10,20,11,-9,-8,-5,35,-6,'/sprites/mobs/adherer.png'],['dark-ogre','Dark Ogre',0,28,45,10,28,12,34,15,26,'/sprites/mobs/darkogre.png'],['dark-scorpion','Dark Scorpion',0,40,72,38,8,10,5,5,9,'/sprites/mobs/darkscorpion.png'],['dark-skeleton','Dark Skeleton',0,25,46,30,25,34,16,-10,35,'/sprites/mobs/darkskeleton.png'],['dark-wizard','Dark Wizard',0,5,19,2,-10,-9,-5,37,-7,'/sprites/mobs/blackwizard.png'],['dark-wolf','Dark Wolf',0,31,62,34,39,20,28,-6,24,'/sprites/mobs/darkwolf.png'],['death-knight','Death Knight',0,12,23,12,13,10,14,-8,12,'/sprites/mobs/deathknight.png'],['desert-scorpion','Desert Scorpion',0,7,null,9,14,16,-12,-9,15,'/sprites/mobs/desertscorpion.png'],['dirt-golem','Dirt Golem',0,10,17,12,24,24,10,24,24,'/sprites/mobs/golemdirt.png'],['earth-wyrm','Earth Wyrm',0,14,26,14,45,36,34,0,45,'/sprites/mobs/earthworm.png'],['emerald-gemling','Emerald Gemling',0,21,null,17,3,7,0,-5,10,'/sprites/mobs/emeraldmob.png'],['evil-santa','Evil Santa',1,315,258,66,145,152,160,145,180,'/sprites/bosses/santa.png'],['evil-slime','Evil Slime',0,null,null,null,null,null,null,null,null,'/sprites/mobs/evilslime.png'],['evolved-golem','Evolved Golem',0,16,30,22,27,27,13,27,27,'/sprites/mobs/golemevolved.png'],['evolved-ice-golem','Evolved Ice Golem',0,47,50,23,50,50,40,40,55,'/sprites/mobs/golemevolvedice.png'],['evolved-lava-golem','Evolved Lava Golem',0,33,52,33,29,29,15,29,29,'/sprites/mobs/golemevolvedlava.png'],['evolved-lava-golem-stunning','Evolved Lava Golem (Stunning)',0,33,52,33,29,29,15,29,29,'/sprites/mobs/golemevolvedlavastunning.png'],['eye','Eye',0,9,21,12,-10,9,12,10,-8,'/sprites/mobs/eye.png'],['eye-angel','Eye Angel',0,35,null,24,30,30,30,30,30,'/sprites/mobs/eyeangel.png'],['eye-angel-cluster','Eye Angel Cluster',0,45,null,24,30,30,30,30,30,'/sprites/mobs/eyeangelcluster.png'],['fesh','Fesh',0,9,15,4,-13,13,15,9,-11,'/sprites/mobs/fesh.png'],['fire-crab','Fire Crab',0,39,64,33,42,39,32,50,64,'/sprites/mobs/crabfire.png'],['fireball','Fireball',0,null,null,null,null,null,null,null,null,'/sprites/mobs/fireballmelee.png'],['forest-dragon','Forest Dragon',1,455,366,100,130,120,160,220,110,'/sprites/bosses/forest_dragon.png'],['frog','Frog',0,17,29,19,12,13,17,6,6,'/sprites/mobs/frog.png'],['frost-goblin','Frost Goblin',0,28,46,20,7,8,-6,-5,17,'/sprites/mobs/icegoblin.png'],['frost-queen','Frost Queen',1,715,592,175,165,162,143,122,159,'/sprites/bosses/frostqueen.png'],['frostveil-dragon','Frostveil Dragon',0,96,152,85,35,40,59,20,29,'/sprites/mobs/dragonfrost.png'],['frozen-bat','Frozen Bat',0,35,54,20,30,29,18,-15,30,'/sprites/mobs/icebat.png'],['geo-spooder','Geo Spooder',0,20,29,14,45,37,-9,-11,32,'/sprites/mobs/spidergeo.png'],['ginger-dread','Ginger Dread',0,20,null,21,32,27,30,34,37,'/sprites/mobs/gingerdread.png'],['goblin','Goblin',0,3,4,2,4,4,4,1,1,'/sprites/mobs/goblin.png'],['goblin-general','Goblin General',1,85,139,68,65,62,43,18,59,'/sprites/bosses/goblinking.png'],['goblin-queen','Goblin Queen',1,97,341,150,100,100,100,300,200,'/sprites/bosses/goblin_queen.png'],['goblin-summon','Goblin Summon (Blue)',0,10,null,11,-9,-8,-5,40,-6,'/sprites/mobs/goblinsummonblue.png'],['goblinsummonred','Goblin Summon (Red)',0,10,null,11,-9,-8,-5,40,-6,'/sprites/mobs/goblinsummonred.png'],['gold-oreling','Gold Oreling',0,13,null,7,14,16,9,-8,15,'/sprites/mobs/goldmob.png'],['golden-golem','Golden Golem',0,30,58,41,10,10,9,16,10,'/sprites/mobs/goldgolem.png'],['golem','Golem',0,12,20,14,25,25,11,25,25,'/sprites/mobs/golem.png'],['green-bumpkin','Green Bumpkin',0,10,16,8,10,-10,15,5,10,'/sprites/mobs/bumpkin_green.png'],['green-pirate-skeleton','Green Pirate Skeleton',0,19,null,16,21,23,-13,-10,23,'/sprites/mobs/greenpirateskeleton.png'],['guard-mace','Guard (Mace)',0,12,null,12,14,30,21,12,18,'/sprites/mobs/guardmace.png'],['guard-sword','Guard (Sword)',0,13,null,13,14,30,21,12,18,'/sprites/mobs/guardsword.png'],['heart','Heart',0,40,null,29,26,26,26,26,26,'/sprites/mobs/heartmob.png'],['hellhound','Hellhound',1,190,188,54,130,120,160,130,50,'/sprites/bosses/hellhound.png'],['hermit-crab','Hermit Crab',0,9,10,4,13,15,-6,10,12,'/sprites/mobs/hermitcrab.png'],['highland-cow-warrior','Highland Cow Warrior',0,37,60,20,38,49,41,-2,43,'/sprites/mobs/cowwarriorhighland.png'],['hobgoblin','Hobgoblin',0,10,22,12,18,28,18,3,14,'/sprites/mobs/hobgoblin.png'],['ibo-oreling','Ibo Oreling',0,25,null,17,20,28,-17,-12,30,'/sprites/mobs/ibomob.png'],['ice-crab','Ice Crab',0,27,48,25,32,29,21,-15,40,'/sprites/mobs/crabice.png'],['ice-goblin-general','Ice Goblin General',1,115,154,68,65,62,43,18,59,'/sprites/bosses/goblinkingicewild.png'],['ice-golem','Ice Golem',0,36,42,25,50,45,40,40,55,'/sprites/mobs/golemice.png'],['ice-guardians','Ice Guardians',0,25,null,32,30,30,30,30,30,'/sprites/mobs/icegolem.png'],['ice-knight','Ice Knight',0,18,37,20,30,22,9,-15,28,'/sprites/mobs/iceknight.png'],['ice-rat','Ice Rat',0,24,42,22,15,24,18,-15,18,'/sprites/mobs/icerat.png'],['ice-sentries','Ice Sentries',0,25,null,32,30,30,30,30,30,'/sprites/mobs/icegolem2.png'],['ice-slime','Ice Slime',0,46,83,49,49,90,74,30,60,'/sprites/mobs/iceslime.png'],['ice-vulture','Ice Vulture',0,31,57,31,21,27,34,-8,-10,'/sprites/mobs/icevulture.png'],['ice-wizard','Ice Wizard',0,25,58,18,-10,-9,-5,37,-7,'/sprites/mobs/icewizard.png'],['infected-guard','Infected Guard',0,23,null,10,22,20,16,-12,-9,'/sprites/mobs/infectedguard.png'],['iron-ogre','Iron Ogre',0,10,null,16,13,15,24,-4,12,'/sprites/mobs/ironogre.png'],['iron-oreling','Iron Oreling',0,3,null,3,4,5,2,2,2,'/sprites/mobs/ironmob.png'],['lapis-lazuli-gemling','Lapis Lazuli Gemling',0,20,null,13,17,32,16,14,22,'/sprites/mobs/lapislazulimob.png'],['lava-golem','Lava Golem',0,11,20,15,25,25,11,25,25,'/sprites/mobs/golemlava.png'],['lava-slime','Lava Slime',0,12,23,12,18,16,14,-15,12,'/sprites/mobs/lavaslime.png'],['lava-snek','Lava Snek',0,38,68,22,24,27,22,-8,22,'/sprites/mobs/sneklava.png'],['living-armor','Living armor',0,22,36,20,37,34,10,0,35,'/sprites/mobs/livingarmor.png'],['lunar-dragon','Lunar Dragon',0,145,188,95,79,84,90,60,109,'/sprites/mobs/dragonwhite.png'],['magic-fireball','Magic Fireball',0,10,null,11,-9,-8,-5,40,-6,'/sprites/mobs/fireballmagic.png'],['mama-chicken','Mama Chicken',0,4,4,0,0,0,0,0,0,'/sprites/mobs/chicken.png'],['mermaid','Mermaid',0,10,21,16,5,17,22,10,19,'/sprites/mobs/mermaid.png'],['meteorite-golem','Meteorite Golem',1,570,465,120,600,600,600,300,460,'/sprites/bosses/meteoritegolem.png'],['mini-dragon','Mini Dragon',0,11,null,8,15,18,22,10,14,'/sprites/mobs/minidragon.png'],['mini-emperor','Mini Emperor',0,135,232,110,54,78,-18,40,82,'/sprites/mobs/miniemperor.png'],['mini-ice-knight','Mini Ice Knight',0,45,94,51,40,45,40,15,40,'/sprites/mobs/miniiceknight.png'],['mini-knight','Mini Knight',0,31,56,24,24,18,-8,20,22,'/sprites/mobs/miniknight.png'],['mini-sea-dragon','Mini Sea Dragon',0,21,56,40,60,66,61,30,54,'/sprites/mobs/miniseadragon.png'],['molar-bear','Molar Bear',0,30,32,12,16,14,20,-10,9,'/sprites/mobs/whitebear.png'],['mr-stinkhorn','Mr. Stinkhorn',0,8,null,7,-13,-19,10,-12,-8,'/sprites/mobs/mrstinkhorn.png'],['mutated-bat','Mutated Bat',0,20,33,17,29,10,18,-8,14,'/sprites/mobs/yellowbat.png'],['ninja-rabbit','Ninja Rabbit',0,10,72,22,-8,-6,10,-10,-5,'/sprites/mobs/ninjarabbit.png'],['nisoc-oreling','Nisoc Oreling',0,6,null,8,-1,2,-8,-8,2,'/sprites/mobs/nisocmob.png'],['obsidian-dragon','Obsidian Dragon',0,75,104,48,27,31,45,15,22,'/sprites/mobs/dragonblack.png'],['ogre','Ogre',0,5,9,5,-3,1,13,11,4,'/sprites/mobs/ogre.png'],['ogre-lord','Ogre Lord',1,140,125,40,43,46,54,14,32,'/sprites/bosses/ogre_lord.png'],['old-ogre','Old Ogre',0,8,12,6,-8,17,25,12,-3,'/sprites/mobs/oldogre.png'],['opal-gemling','Opal Gemling',0,5,null,5,10,16,-5,8,15,'/sprites/mobs/opalmob.png'],['orange-bumpkin','Orange Bumpkin',0,10,16,8,10,-10,15,5,10,'/sprites/mobs/bumpkin_orange.png'],['orc','Orc',0,9,22,13,14,25,15,-6,24,'/sprites/mobs/orc.png'],['orc-lord','Orc Lord',1,210,228,70,95,82,93,22,59,'/sprites/bosses/orclord.png'],['peridot-gemling','Peridot Gemling',0,29,null,14,8,13,7,-2,15,'/sprites/mobs/peridotmob.png'],['pink-elf','Pink Elf',0,60,104,10,36,30,10,28,34,'/sprites/mobs/pinkelf.png'],['pirate-captain','Pirate Captain',1,155,217,95,66,72,60,60,65,'/sprites/bosses/piratecaptain.png'],['pirate-skeleton','Pirate Skeleton',0,15,24,13,19,20,-15,-11,21,'/sprites/mobs/pirateskeleton.png'],['poison-spooder','Poison Spooder',0,20,null,14,45,37,-9,-11,32,'/sprites/mobs/spiderpoison.png'],['praying-mantis','Praying Mantis',0,24,52,36,6,7,3,-10,7,'/sprites/mobs/mantis.png'],['preta','Preta',0,28,37,20,21,19,17,-10,18,'/sprites/mobs/preta.png'],['purple-preta','Purple Preta',0,48,null,25,16,11,14,-12,10,'/sprites/mobs/purplepreta.png'],['pythar-oreling','Pythar Oreling',0,12,null,14,27,35,15,22,32,'/sprites/mobs/pytharmob.png'],['queen-of-snow','Queen of Snow',1,540,456,162,80,158,133,120,159,'/sprites/bosses/snowlady.png'],['radioactive-crab','Radioactive Crab',0,39,64,33,42,39,32,50,64,'/sprites/mobs/crabradioactive.png'],['radioactive-golem','Radioactive Golem',0,43,70,46,66,56,42,36,46,'/sprites/mobs/golemradioactive.png'],['rat','Rat',0,0,null,-14,-106,-97,-82,-54,-48,'/sprites/mobs/rat.png'],['red-devil','Red Devil',0,33,45,21,24,35,25,-6,54,'/sprites/mobs/reddevil.png'],['red-mouse','Red Mouse',0,7,null,7,0,-5,-10,-15,5,'/sprites/mobs/redmouse.png'],['red-pirate-skeleton','Red Pirate Skeleton',0,15,null,13,23,25,-11,-9,25,'/sprites/mobs/redpirateskeleton.png'],['red-preta','Red Preta',0,47,87,40,47,42,45,35,15,'/sprites/mobs/redpreta.png'],['ruby-gemling','Ruby Gemling',0,30,null,34,-3,40,-11,0,36,'/sprites/mobs/rubymob.png'],['runaway-sleigh','Runaway Sleigh',1,0,null,-8,null,null,null,null,null,'/sprites/bosses/runaway_sleigh.png'],['santa-s-elf','Santa\'s Elf',0,29,46,16,22,17,20,24,27,'/sprites/mobs/santaelf.png'],['scary-skeleton','Scary Skeleton',0,10,16,8,11,12,-8,-8,12,'/sprites/mobs/skeleton2.png'],['sea-cucumber','Sea Cucumber',0,40,55,25,19,21,30,15,17,'/sprites/mobs/picklemob.png'],['sentient-pinata','Sentient Pinata',0,0,null,-8,null,null,null,null,null,'/sprites/mobs/anniversarypinata.png'],['shade-mother','Shade Mother',1,425,397,120,240,222,215,460,300,'/sprites/bosses/shademother.png'],['skeleton-king','Skeleton King',1,150,136,45,45,42,29,18,38,'/sprites/bosses/skeleton_king.png'],['sky-elf','Sky Elf',0,65,113,15,38,32,12,30,36,'/sprites/mobs/skyelf.png'],['slime','Slime',0,16,40,19,19,30,24,-12,30,'/sprites/mobs/slime.png'],['snek','Snek',0,3,7,4,9,6,0,2,10,'/sprites/mobs/snek.png'],['snow-bat','Snow Bat',0,25,null,33,30,29,18,-15,30,'/sprites/mobs/snowbat.png'],['snow-rabbit','Snow Rabbit',0,12,23,12,14,13,-10,-12,0,'/sprites/mobs/snowrabbit.png'],['snow-wolf','Snow Wolf',0,33,46,23,8,7,10,-5,-2,'/sprites/mobs/snowwolf.png'],['snowman','Snowman',0,18,26,12,11,8,-10,-15,0,'/sprites/mobs/snowman.png'],['soldier-ant','Soldier Ant',0,17,32,17,36,32,-16,-10,28,'/sprites/mobs/soldierant.png'],['soul-bee','Soul Bee',0,55,100,53,47,48,56,55,67,'/sprites/mobs/soulbee.png'],['soul-dragon','Soul Dragon',1,750,699,205,565,512,587,345,246,'/sprites/bosses/souldragon.png'],['soul-eater','Soul Eater',0,58,99,55,47,38,46,50,57,'/sprites/mobs/souleater.png'],['soul-seeker','Soul Seeker',0,12,70,31,7,8,-6,-5,17,'/sprites/mobs/soulseeker.png'],['spectral-fox','Spectral Fox',0,15,62,12,-10,-9,-5,45,90,'/sprites/mobs/spectralfox.png'],['spectre','Spectre',0,9,17,9,18,16,14,-15,12,'/sprites/mobs/spectre.png'],['spooky-skeleton','Spooky Skeleton',0,4,8,4,6,6,-5,-3,6,'/sprites/mobs/skeleton.png'],['supreme-rabbit','Supreme Rabbit',1,275,251,90,165,162,143,22,59,'/sprites/bosses/supreme_rabbit.png'],['tin-oreling','Tin Oreling',0,1,null,1,-1,2,0,0,2,'/sprites/mobs/tinmob.png'],['toad','Toad',0,37,67,39,42,43,47,36,36,'/sprites/mobs/toad.png'],['topaz-gemling','Topaz Gemling',0,8,null,7,3,19,20,12,8,'/sprites/mobs/topazmob.png'],['tundra-snek','Tundra Snek',0,46,83,49,49,90,74,30,60,'/sprites/mobs/snektundra.png'],['tutorialcow','Cow (Tutorial)',0,0,null,0,-106,-97,-82,-54,-48,'/sprites/mobs/tutorialcow.png'],['tutorialrat','Rat (Tutorial)',0,0,null,-14,-106,-97,-82,-54,-48,null],['tutorialrat-ranged','Rat (Tutorial)',0,0,null,-14,-106,-97,-82,-54,-48,null],['venom-snek','Venom Snek',0,33,84,64,50,39,28,45,40,'/sprites/mobs/snekvenom.png'],['verdant-dragon','Verdant Dragon',0,39,40,17,16,14,30,-10,12,'/sprites/mobs/dragongreen.png'],['vulture','Vulture',0,5,null,5,8,10,10,-8,-5,'/sprites/mobs/vulture.png'],['white-bumpkin','White Bumpkin',0,10,null,8,10,-10,15,5,10,'/sprites/mobs/bumpkin_white.png'],['wizard','Wizard',0,3,6,3,1,2,1,4,2,'/sprites/mobs/wizard.png'],['wolf','Wolf',0,11,22,12,29,10,18,-6,14,'/sprites/mobs/wolf.png'],['worker-ant','Worker Ant',0,12,22,16,30,30,15,19,30,'/sprites/mobs/ant.png'],['yellow-bumpkin','Yellow Bumpkin',0,10,null,8,10,-10,15,5,10,'/sprites/mobs/bumpkin_yellow.png'],['yellow-mouse','Yellow Mouse',0,12,null,11,6,8,-14,-14,5,'/sprites/mobs/yellowmouse.png'],['zombie','Zombie',0,40,55,20,14,30,38,-10,10,'/sprites/mobs/zombie.png'],['zombie-orc','Zombie Orc',0,18,38,21,24,35,25,2,31,'/sprites/mobs/orczombie.png']]
+  const DC_DEF_INDEX = { stab: 6, slash: 7, crush: 8, magic: 9, archery: 10 }
+  const DC_STYLE_DEF_STAT = { stab: 'stab', slash: 'slash', chop: 'slash', crush: 'crush', hack: 'crush', defensive: 'avg3', shared: 'avg4', primary: 'avg3', unarmed: 'avg3' }
+  /** Escape text for HTML content. */
+  function dcEsc(text) { return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') }
+  /** Selected mob or boss row, or null for a manual target. */
+  function selectedDcMob() { return DC_MOBS.find((m) => m[0] === $('dcMob').value) || null }
+  /** Defensive bonus a target uses against the given stat key, or 0 when the wiki lists none. */
+  function dcBonusFor(mob, key) {
+    if (key === 'avg3' || key === 'avg4') {
+      if (mob[6] == null || mob[7] == null || mob[8] == null) return 0
+      return Math.round((mob[6] + mob[7] + mob[8]) / (key === 'avg3' ? 3 : 4))
+    }
+    const value = mob[DC_DEF_INDEX[key]]
+    return value == null ? 0 : value
+  }
+  /** Defensive stat key the current attack type and style checks. */
+  function dcDefStatForStyle() {
+    const type = $('dcType').value
+    if (type === 'archery') return 'archery'
+    if (type === 'magic') return 'magic'
+    return DC_STYLE_DEF_STAT[$('dcStyle').value] || 'avg3'
+  }
+  /** Wiki page URL for a mob or boss row. */
+  function dcWikiUrl(mob) { return 'https://wiki.kaetram.com/' + (mob[2] === 1 ? 'bosses/' : 'mobs/') + mob[0] + '/' }
+  /** Render the selected target summary in the Target group. */
+  function renderDcMobInfo() {
+    const mob = selectedDcMob()
+    if (!mob) {
+      $('dcMobInfo').innerHTML = '<div class="note">Manual target. Enter the target Defense level and bonus below.</div>'
+      return
+    }
+    const sprite = mob[11] ? '<img class="icon" src="https://wiki.kaetram.com' + dcEsc(mob[11]) + '" alt="" loading="lazy">' : ''
+    const coreStats = [['Health level', mob[3]], ['Combat level', mob[4]], ['Defense level', mob[5]]].map(([label, value]) => '<div class="dcMobStat"><span>' + label + '</span>' + (value == null ? '<strong class="dcMobNone">Not listed</strong>' : '<strong class="dyn">' + fmtN(value) + '</strong>') + '</div>').join('')
+    const checked = dcDefStatForStyle()
+    const checkedKeys = checked === 'avg3' || checked === 'avg4' ? ['stab', 'slash', 'crush'] : [checked]
+    const defStats = [['Stab', 'stab', mob[6]], ['Slash', 'slash', mob[7]], ['Crush', 'crush', mob[8]], ['Magic', 'magic', mob[9]], ['Archery', 'archery', mob[10]]].map(([label, key, value]) => '<div class="dcMobDef' + (checkedKeys.includes(key) ? ' on' : '') + '"><span>' + label + '</span>' + (value == null ? '<strong class="dcMobNone">None</strong>' : '<strong>' + fmtN(value) + '</strong>') + '</div>').join('')
+    const notes = []
+    if (mob[5] == null) notes.push('Defense level not listed on the wiki, using 0 in the field below.')
+    if ($('dcTarget').value !== 'monster') notes.push('Player target selected, so mob values are not applied.')
+    const noteHtml = notes.length ? '<div class="dcMobNote">' + notes.join(' ') + '</div>' : ''
+    $('dcMobInfo').innerHTML = '<div class="dcMobHead">' + sprite + '<strong><a href="' + dcWikiUrl(mob) + '" target="_blank" rel="noopener noreferrer">' + dcEsc(mob[1]) + '</a></strong> <span class="badge ' + (mob[2] === 1 ? 'elite' : 'spawned') + '">' + (mob[2] === 1 ? 'BOSS' : 'MOB') + '</span></div><div class="dcMobStats">' + coreStats + '</div><p class="dcMobDefHead">Defensive bonuses</p><div class="dcMobDefs">' + defStats + '</div>' + noteHtml
+  }
+  /** Fill the target Defense fields from the selected mob or boss, then recalculate. */
+  function fillFromMob(selecting) {
+    const mob = selectedDcMob()
+    if (!mob) { renderDcMobInfo(); calc(); return }
+    if (selecting) { $('dcTarget').value = 'monster'; $('dcDefStance').value = 'std' }
+    if ($('dcTarget').value !== 'monster') { renderDcMobInfo(); calc(); return }
+    $('dcDefLevel').value = mob[5] == null ? 0 : mob[5]
+    $('dcDefGear').value = dcBonusFor(mob, dcDefStatForStyle())
+    renderDcMobInfo()
+    calc()
+  }
+  /** Rebuild mob and boss options, keeping the current selection when it still matches the filter. */
+  function buildDcMobOptions(filter) {
+    const keep = $('dcMob').value
+    const needle = filter.trim().toLowerCase()
+    const group = (boss) => {
+      const items = DC_MOBS.filter((m) => m[2] === boss && (!needle || m[1].toLowerCase().includes(needle) || m[0].includes(needle)))
+      if (!items.length) return ''
+      const options = items.map((m) => '<option value="' + dcEsc(m[0]) + '">' + dcEsc(m[1]) + (m[4] == null ? '' : ' · Lv ' + m[4]) + (m[3] == null ? '' : ' · HP ' + m[3]) + '</option>').join('')
+      return '<optgroup label="' + (boss === 1 ? 'Bosses' : 'Mobs') + '">' + options + '</optgroup>'
+    }
+    $('dcMob').innerHTML = '<option value="">Manual target</option>' + group(0) + group(1)
+    if (keep && [...$('dcMob').options].some((o) => o.value === keep)) $('dcMob').value = keep
   }
   const styleEntry = () => STYLES[$('dcType').value].find((s) => s[0] === $('dcStyle').value) || STYLES[$('dcType').value][0]
   function defenseRoll(type) {
@@ -1375,9 +1587,10 @@ init()
       if (s === 'shared') hints.push('Shared: enter (stab + slash + crush) / 5 as the accuracy bonus.')
       if (s === 'defensive') hints.push('Defensive: enter (stab + slash + crush) / 6 as the accuracy bonus.')
     }
-    hints.push('Target defense bonus: use the stat that matches your attack (stab, slash, crush, archery or magic defense). Against Defensive or Shared targets, enter (stab + slash + crush) / 3 or / 4.')
+    hints.push('Pick a mob or boss in the Target group to fill the Defense level and bonus automatically. Otherwise enter the stat that matches your attack (stab, slash, crush, archery or magic defense). Against Defensive or Shared targets, enter (stab + slash + crush) / 3 or / 4.')
     $('dcHints').innerHTML = hints.map((h) => '<li>' + h + '</li>').join('')
-    calc()
+    if ($('dcMob').value && $('dcTarget').value === 'monster') fillFromMob(false)
+    else calc()
   }
   function fillStyles() {
     $('dcStyle').innerHTML = STYLES[$('dcType').value].map((s) => '<option value="' + s[0] + '">' + s[1] + '</option>').join('')
@@ -1387,8 +1600,58 @@ init()
   }
   $('dcType').addEventListener('input', fillStyles)
   $('dcStyle').addEventListener('input', () => { const st = styleEntry()[2]; if (st.speed) $('dcSpeed').value = st.speed; sync() })
+  $('dcMob').addEventListener('input', () => fillFromMob(true))
+  $('dcMobSearch').addEventListener('input', () => { buildDcMobOptions($('dcMobSearch').value); fillFromMob(false) })
+  $('dcTarget').addEventListener('input', () => fillFromMob(false))
   for (const el of document.querySelectorAll('#toolsView input, #toolsView select')) if (el.id !== 'dcType' && el.id !== 'dcStyle') el.addEventListener('input', calc)
+  buildDcMobOptions('')
+  renderDcMobInfo()
   fillStyles()
+})()
+</script>
+
+<script>
+(() => {
+  const PETS = [['anniversary-chompy','Anniversary Chompy','Uncommon Pet','Party animal!','/sprites/items/chompyanniversarypet.png',[],3,null],['apophis','Apophis','Legendary Pet','Ancient mythological serpent that has been dialed down a bit for the sake of this game. Special pet.','/sprites/items/apophispet.png',[],4,null],['axolotl-pet','Axolotl Pet','Epic Pet','Is this a flying lizard? Why is it following me?','/sprites/items/axolotlpet.png',[],4,null],['baby-cthulhu','Baby Cthulhu','Epic Pet','A little horror from the deep that follows you around.','/sprites/items/babycthulhupet.png',[],4,null],['beachball','Beachball','Uncommon Pet','Time to play some volleyball, go get your short shorts.','/sprites/items/beachballpet.png',[],3,null],['bee-swarm','Bee Swarm','Patreon Pet','A swarm of bees that follow you around. It\'s pretty cute. February 2025 Patreon reward.','/sprites/items/beeswarmpet.png',[],4,null],['black-cat','Black Cat','Halloween Pet','A friendly black cat.','/sprites/items/catblackpet.png',[],3,null],['black-sheep','Black Sheep','Legendary Pet','The black sheep of the flock, and proud of it. It follows you anywhere, even where the rest of the herd would never go.','/sprites/items/sheep_blackpet.png',[],4,null],['blaze-doggo','Blaze Doggo','Legendary Pet','A very hot doggo. I would be careful with getting too close to this one. Cosmetic made for NightbladeJay.','/sprites/items/blazedoggopet.png',[],4,null],['bloodhound','Bloodhound','Legendary Pet','This pet is made for Giovanni because he decided to message me privately and we came to an agreement to create this magnificent piece of art. One may say that the Bloodhound itself is a manifestation of the skin that was drawn in a similar style to this. At this point who knows, I just ask someone to draw these and they do, I try to make them aesthetically pleasing by giving ideas and input but at the end of the day it\'s these people that ask me for this art stuff and all I can do is sit there and just deliver. This is not a cry for help, I am just writing this text for the sole purpose of explaining the origin of this pet. When it comes to really coming up with ideas I would much rather just focus on the coding aspect, and integrating this stuff. If you asked me to draw art then this game would be a complete mess, as a prime example, just look at the previous versions of this. Regardless, I think I have wasted enough of your time with this description, I\'m going to go back to coding this new Godot release or whatever. If you ever feel lonely just remember, I do not care, just figure that stuff out on your own and don\'t come to me for help. Really, don\'t. Don\'t even message me. I don\'t exist, none of this exists. Existence is meaningless.','/sprites/items/bloodhoundpet.png',[],4,null],['bunny','Bunny','Uncommon Pet','Sugar, spice, and whatever else was left in the bowl.','/sprites/items/bunnypet.png',[['toad','Toad','/sprites/mobs/toad.png',0,0.0004]],0,null],['carnivorous-flower','Carnivorous Flower','Patreon Pet','A dangerous and terrifying plant that follows you around. I wonder if it can protect me from mosquitoes. January 2024 Patreon reward.','/sprites/items/carnivorousflowerpet.png',[],4,null],['cat-pet','Cat Pet','Epic Pet','A cute little cat that follows you around. It\'s pretty cute.','/sprites/items/catpet.png',[],4,null],['cheese-mouse','Cheese Mouse','Rare Pet','A mouse that is made out of cheese, and it follows you around.','/sprites/items/mousecheesepet.png',[],1,null],['chompy','Chompy','Uncommon Pet','His teeth were made for chompin\', and that\'s just what he\'ll do.','/sprites/items/chompypet.png',[],4,null],['christmas-axolotl','Christmas Axolotl','Christmas Pet','A cute little special Christmas variant of the Axolotl.','/sprites/items/axolotlxmaspet.png',[],3,null],['christmas-baby-cthulhu','Christmas Baby Cthulhu','Christmas Pet','A cute little special Christmas variant of the Baby Cthulhu.','/sprites/items/babycthulhuxmaspet.png',[],3,null],['christmas-cat','Christmas Cat','Christmas Pet','A cute little special Christmas variant of the Cat.','/sprites/items/catxmaspet.png',[],3,null],['christmas-cheese-mouse','Christmas Cheese Mouse','Christmas Pet','A cute little special Christmas variant of the Cheese Mouse.','/sprites/items/mousecheesexmaspet.png',[],3,null],['christmas-doggo','Christmas Doggo','Christmas Pet','A cute little special Christmas variant of the Doggo.','/sprites/items/doggoxmaspet.png',[],3,null],['christmas-eye','Christmas Eye','Christmas Pet','A cute little special Christmas variant of the Eye.','/sprites/items/eyexmaspet.png',[],3,null],['christmas-frost-wolf','Christmas Frost Wolf','Christmas Pet','A cute little special Christmas variant of the Frost Wolf.','/sprites/items/frostwolfxmaspet.png',[],3,null],['christmas-jellyfish','Christmas Jellyfish','Christmas Pet','A cute little special Christmas variant of the Jellyfish.','/sprites/items/jellyfishxmaspet.png',[],3,null],['christmas-lamb','Christmas Lamb','Christmas Pet','A cute little special Christmas variant of the Lamb.','/sprites/items/lambxmaspet.png',[],3,null],['christmas-not-snake','Christmas Not Snake','Christmas Pet','A cute little special Christmas variant of the Not Snake.','/sprites/items/notsnakexmaspet.png',[],3,null],['christmas-probe','Christmas Probe','Christmas Pet','A cute little special Christmas 2023 variant of the Probe.','/sprites/items/probexmaspet.png',[],3,null],['christmas-rat-balloon','Christmas Rat Balloon','Christmas Pet','A cute little special Christmas variant of the Rat Balloon.','/sprites/items/ratballoonxmaspet.png',[],3,null],['christmas-rock','Christmas Rock','Christmas Pet','A cute little special Christmas variant of the Rock.','/sprites/items/rockxmaspet.png',[],3,null],['christmas-slime','Christmas Slime','Christmas Pet','A cute little special Christmas variant of the Slime.','/sprites/items/slimexmaspet.png',[],3,null],['christmas-snowman','Christmas Snowman','Christmas Pet','A cute little special Christmas variant of the Snowman.','/sprites/items/snowmanxmaspet.png',[],3,null],['clanky','Clanky','Divine Pet','A friend made while mining.','/sprites/items/clankypet.png',[],2,null],['comparator-tank-fire','Comparator Tank Fire','Patreon Pet','Yay I get to have my very own little tank. November 2023 Patreon reward.','/sprites/items/comparatortankfirepet.png',[],4,null],['comparator-tank-water','Comparator Tank Water','Patreon Pet','Yay I get to have my very own little tank. November 2023 Patreon reward.','/sprites/items/comparatortankwaterpet.png',[],4,null],['daruma','Daruma','Patreon Pet','A traditional Japanese doll that follows you around. July 2024 Patreon reward.','/sprites/items/darumapet.png',[],4,null],['doggo-pet','Doggo Pet','Epic Pet','A cute little doggo that follows you around. It\'s pretty cute.','/sprites/items/doggopet.png',[],4,null],['dominion','Dominion','Patreon Pet','A very powerful and ancient being that follows you around. April 2025 Patreon reward.','/sprites/items/dominionpet.png',[],4,null],['draconic-hatchling','Draconic Hatchling','Patreon Pet','A newly hatched dragon! October 2025 Patreon reward.','/sprites/items/draconichatchlingpet.png',[],4,null],['easter-egg-pet','Easter Egg Pet','Uncommon Pet','A big magical easter egg','/sprites/items/eastereggpet.png',[],3,null],['enchanted-book','Enchanted Book','Patreon Pet','A book that follows you around. October 2024 Patreon reward.','/sprites/items/enchantedbookpet.png',[],4,null],['engineer-chompy','Engineer Chompy','Uncommon Pet','Work hard, play hard.','/sprites/items/chompyengineerpet.png',[],4,null],['evil-pumpkin','Evil Pumpkin','Halloween Pet','A pumpkin that follows you around. It\'s pretty cute.','/sprites/items/evilpumppet.png',[],3,null],['eye-angel','Eye Angel','Valentines Pet','BE NOT AFRAID. .... okay, maybe be a little afraid.','/sprites/items/eyeangelpet.png',[],3,null],['eye-angel-cluster','Eye Angel Cluster','Valentines Pet','This peculiar being seems to be staring at something in a different dimension. Never really cares about anything nearby.','/sprites/items/eyeangelclusterpet.png',[],3,null],['eye-pet','Eye Pet','Uncommon Pet','You could say, he always has his eye on you. Please end my suffering, I don\'t wanna write these descriptions anymore.','/sprites/items/eyepet.png',[['eye','Eye','/sprites/mobs/eye.png',0,0.00014999250037498125]],0,null],['festive-chompy','Festive Chompy','Christmas Pet','All he wants for Christmas is two more front teeth.','/sprites/items/chompyxmaspet.png',[],3,null],['floating-skeleton-head','Floating Skeleton Head','Halloween Pet','A cursed head to join you on your adventures.','/sprites/items/floatingskeletonheadpet.png',[],3,null],['flying-dutchman','Flying Dutchman','Patreon Pet','A ghostly ship that follows you around. September 2024 Patreon reward.','/sprites/items/flyingdutchmanpet.png',[],4,null],['flying-pickle','Flying Pickle','Patreon Pet','A very peculiar angel-winged Pickle that follows you around religiously. Patreon reward from June 2024.','/sprites/items/flyingpicklepet.png',[],4,null],['fox','Fox','Epic Pet','A cute little fox that follows you around. What does it say?','/sprites/items/foxpet.png',[],4,null],['frost-reindeer','Frost Reindeer','Christmas Pet','A frosty reindeer that broke free of Santa\'s workshop.','/sprites/items/frost_reindeerpet.png',[],3,null],['frost-wolf','Frost Wolf','Epic Pet','A wolf that follows you around. It\'s pretty cute.','/sprites/items/frostwolfpet.png',[['snow-wolf','Snow Wolf','/sprites/mobs/snowwolf.png',0,0.0001]],0,null],['frozen-kana-pet','Frozen Kana Pet','Mythical Pet','The cursed soul of a very dangerous adventurer looking for new friends that don\'t die so easily ❤️.','/sprites/items/frozenkanapet.png',[],4,['Alchemy',70,[['snowball','Snowball','/sprites/items/snowball.png',35],['witch-hat','Witch Hat','/sprites/items/witchhat.png',1],['coal','Coal','/sprites/items/coal.png',4]]]],['glitched-jack-in-a-box','Glitched Jack-in-a-Box','Patreon Pet','A very glitched Jack-in-a-Box that follows you around. Patreon reward from April 2024.','/sprites/items/glitchedjackinaboxpet.png',[],4,null],['goblin-girlfriend','Goblin Girlfriend','Divine Pet','You finally get to have a virtual girlfriend. Just remember to feed her otherwise it\'ll get angry.','/sprites/items/goblingfpet.png',[['ice-goblin-general','Ice Goblin General','/sprites/bosses/goblinkingicewild.png',1,0.00003000030000300003],['goblin-general','Goblin General','/sprites/bosses/goblinking.png',1,0.00002]],0,null],['green-cute-slime-pet','Green Cute Slime Pet','Mythical Pet','A green cute slime from a different Kaetram timeline.','/sprites/items/greencuteslimepet.png',[],4,null],['heart','Heart','Patreon Pet','A very symbolically romantic confession of love. Kinda creepy to think this was someone\'s heart. February 2024 Patreon reward.','/sprites/items/heartpet.png',[],4,null],['ice-cube','Ice Cube','Patreon Pet','An ice cube that follows you around. It\'s pretty cute. December 2023 Patreon reward.','/sprites/items/icecubepet.png',[],4,null],['inverse-balloon-rat','Inverse Balloon Rat','Legendary Pet','Wait... What?','/sprites/items/inverseballoonratpet.png',[['ice-rat','Ice Rat','/sprites/mobs/icerat.png',0,0.000014999925000374999]],0,null],['io','Io','Mythical Pet','A very advanced piece of technology that seems otherwordly. What is it doing here?','/sprites/items/iopet.png',[],4,null],['jellyfish-pet','Jellyfish Pet','Epic Pet','A cute little jellyfish that follows you around. Wait how is this thing alive?','/sprites/items/jellyfishpet.png',[],4,null],['leafy','Leafy','Divine Pet','A friend made while ripping plants apart. Come to think of it, how can this thing like me if I\'m destroying his home?','/sprites/items/leafypet.png',[],2,null],['lucky-coin','Lucky Coin','Patreon Pet','A very lucky coin that spins and continues to follow you. Patreon reward from March 2024.','/sprites/items/luckycoinpet.png',[],4,null],['maga-hat','Maga Hat','Legendary Pet','This hat is not political whatsoever, do not even think about it.','/sprites/items/magahatpet.png',[],4,null],['mini-corrupted-slime','Mini Corrupted Slime','Halloween Pet','The remaining soul of the corrupted slime. Will follow you around and not try to kill you (maybe.','/sprites/items/minicorruptedslimepet.png',[],3,null],['moneybags-chompy','Moneybags Chompy','Uncommon Pet','Indubitably. Quite.','/sprites/items/chompymoneybagspet.png',[],4,null],['murder-hamster','Murder Hamster','Halloween Pet','A small hamster with a very large knife. Best not to ask where it got it. Halloween 2026.','/sprites/items/halloween_hamster_murderpet.png',[],3,null],['nightshade-s-unstable-core','Nightshade\'s Unstable Core','Patreon Pet','A floating unstable core, it could explode any moment. May 2025 Patreon reward.','/sprites/items/nightshadeunstablecorepet.png',[],4,null],['not-snake-pet','Not Snake Pet','Epic Pet','This is absolutely most likely definitely not a snake. If you think that you are wrong.','/sprites/items/notsnakepet.png',[],4,null],['oberan-the-purifier','Oberan the Purifier','Divine Pet','A (possibly evil) small pet acquired from your Lumberjacking adventures. Talks about something like humans needing to be eradicated but it\'s too cute so I can\'t exactly focus on what he\'s saying.','/sprites/items/sylvanypet.png',[],2,null],['octo-buddy','Octo Buddy','Uncommon Pet','A cute octopus buddy to follow you around.','/sprites/items/octobuddypet.png',[],3,null],['phantom-friend','Phantom Friend','Mythical Pet','The kindled spirit of a wild beast, now at your command.','/sprites/items/phantomfriendpet.png',[],0,['Alchemy',110,[['shade-mother-s-core','Shade Mother\'s Core','/sprites/items/shademothercore.png',1],['fox-fire','Fox Fire','/sprites/items/foxfire.png',4]]]],['pinata','Pinata','Legendary Pet','A pinata that follows you around. It\'s pretty cute.','/sprites/items/pinatapet.png',[],3,null],['probe-pet','Probe Pet','Patreon Pet','A very advanced piece of technology that seems otherwordly. What is it doing here? October 2023 Patreon reward.','/sprites/items/probepet.png',[],4,null],['proton-drone','Proton Drone','Patreon Pet','At this point why even live in medieval times if we have all this high-tech stuff? Patreon reward from May 2024.','/sprites/items/protondronepet.png',[],4,null],['pumpkin-pet','Pumpkin Pet','Halloween Pet','A pumpkin that follows you around. It\'s pretty cute.','/sprites/items/pumpkinpet.png',[],3,null],['raccoon','Raccoon','Epic Pet','A curious raccoon with a masked face and a ringed tail. It follows you anywhere, especially if you have snacks.','/sprites/items/raccoonpet.png',[],1,null],['rat-balloon-pet','Rat Balloon Pet','Epic Pet','A cute little rat tied to a balloon... Wait what?','/sprites/items/ratballoonpet.png',[['rat','Rat','/sprites/mobs/rat.png',0,0.00003000030000300003]],0,null],['rat-hat-pet','Rat Hat Pet','Rare Pet','A little cute rat with a little cute hat that follows you around.','/sprites/items/rathatpet.png',[['ice-rat','Ice Rat','/sprites/mobs/icerat.png',0,0.00003000030000300003]],0,null],['rat-pet','Rat Pet','Uncommon Pet','A little cute rat that follows you around.','/sprites/items/ratpet.png',[['rat','Rat','/sprites/mobs/rat.png',0,0.00005]],0,null],['red-cute-slime-pet','Red Cute Slime Pet','Mythical Pet','A red cute slime from a different Kaetram timeline.','/sprites/items/redcuteslimepet.png',[],4,null],['rock-pet','Rock Pet','Epic Pet','A rock that follows you around. It\'s pretty cute.','/sprites/items/rockpet.png',[],4,null],['shard-golem','Shard Golem','Patreon Pet','Look at that derpy thing, it\'s about to lose its head. June 2025 Patreon reward.','/sprites/items/shattershardgolempet.png',[],4,null],['sharky','Sharky','Divine Pet','A friend made while fishing.','/sprites/items/sharkypet.png',[],2,null],['silly-cat-pet','Silly Cat Pet','Legendary Pet','A very cute adorable silly cat.','/sprites/items/sillycatpet.png',[],4,null],['slime-pet','Slime Pet','Epic Pet','A slime that follows you around. It\'s pretty cute.','/sprites/items/slimepet.png',[],4,null],['snowman','Snowman','Rare Pet','A snowman that follows you around. Brrr it\'s cold.','/sprites/items/snowmanpet.png',[['ascended-snowman','Ascended Snowman','/sprites/mobs/snowman2.png',0,0.0001],['snowman','Snowman','/sprites/mobs/snowman.png',0,0.00005]],0,null],['snowman-family','Snowman Family','Quest','He won\'t be alone again...','/sprites/items/snowmanfamilypet.png',[],4,null],['soul-dragon','Soul Dragon','Divine Pet','This thing could eat me and everyone else around me if it wanted to.','/sprites/items/souldragonpet.png',[['soul-dragon','Soul Dragon','/sprites/bosses/souldragon.png',1,0.00001]],0,['Alchemy',120,[['soul-dragon-s-core','Soul Dragon\'s Core','/sprites/items/souldragoncore.png',125]]]],['spectral-servitor','Spectral Servitor','Patreon Pet','A floating servitor that follows you around. September 2025 Patreon reward.','/sprites/items/spectralservitorpet.png',[],4,null],['spider-present','Spider Present','Christmas Pet','A spider that has taken on the visage of a present.','/sprites/items/spiderpresentpet.png',[],3,null],['spirit-of-athena','Spirit of Athena','Patreon Pet','The spirit of Athena, the goddess of wisdom, courage, inspiration, civilization, law and justice, strategic warfare, mathematics, strength, strategy, the arts, crafts, skill, and some other stuff I don\'t know. January 2025 Patreon reward.','/sprites/items/spiritofathenapet.png',[],4,null],['spooky-chompy','Spooky Chompy','Halloween Pet','Chomp or Treat!','/sprites/items/chompyhalloweenpet.png',[],3,null],['teacup','Teacup','Uncommon Pet','What Teacup does in Kaetram and where to get it.','/sprites/items/teacuppet.png',[['frog','Frog','/sprites/mobs/frog.png',0,0.00025]],0,null],['the-follower','The Follower','Patreon Pet','A loyal Cultist for all your sacrificial needs. March 2025 Patreon reward.','/sprites/items/thefollowerpet.png',[],4,null],['tiki-statue','Tiki Statue','Patreon Pet','A statue that follows you around. August 2024 Patreon reward.','/sprites/items/tikistatuepet.png',[],4,null],['tombstone','Tombstone','Mythical Pet','How exactly is this thing moving?','/sprites/items/tombstonepet.png',[],4,null],['voidcreaturepurplepet','Void Creature','Legendary Pet','A creature from the void itself, which for some reason wants to follow you around.','/sprites/items/voidcreaturepurplepet.png',[],4,null],['void-creature','Void Creature','Legendary Pet','A creature from the void itself, which for some reason wants to follow you around.','/sprites/items/voidcreatureyellowpet.png',[],4,null],['voiddragonpet','Void Dragon','Patreon Pet','A dragon that follows you around. It\'s pretty cute. July 2025 Patreon reward.','/sprites/items/voiddragonpet.png',[],4,null],['wanderer','Wanderer','Patreon Pet','The wanderer, you could say he wanders around you. November 2024 Patreon reward.','/sprites/items/wandererpet.png',[],4,null],['white-crow','White Crow','Patreon Pet','The white crow symbolizing... Something, I\'m not sure to be honest. Anyway it\'s the December 2024 Patreon reward!','/sprites/items/whitecrowpet.png',[],4,null],['white-sheep','White Sheep','Legendary Pet','A fluffy white sheep with a soft wool coat. It follows you anywhere and baas when you stop to rest.','/sprites/items/sheep_whitepet.png',[],4,null],['wrinkles','Wrinkles','Legendary Pet','A naked mole rat companion.','/sprites/items/wrinklespet.png',[],1,null],['yellow-octopus','Yellow Octopus','Legendary Pet','A bright little yellow octopus, might be radioactive or infused with magic, no one really knows the difference.','/sprites/items/yellowoctopuspet.png',[],4,null]]
+  const $ = (id) => document.getElementById(id)
+  /** Escape text for HTML content. */
+  function esc(text) { return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') }
+  /** Format a drop chance fraction as a percentage plus its 1-in-N form. */
+  function fmtChance(chance) {
+    const pct = Number((chance * 100).toFixed(4)).toLocaleString('en-US', { maximumFractionDigits: 4 })
+    return pct + '% · 1 in ' + Math.round(1 / chance).toLocaleString('en-US')
+  }
+  /** Wiki page URL for a mob or boss drop row. */
+  function dropUrl(drop) { return 'https://wiki.kaetram.com/' + (drop[3] === 1 ? 'bosses/' : 'mobs/') + drop[0] + '/' }
+  /** HTML for one pet card, with its mob and boss drops listed below the description. */
+  function petCard(pet) {
+    const img = pet[4] ? '<img class="petImg" src="https://wiki.kaetram.com' + esc(pet[4]) + '" alt="" loading="lazy">' : ''
+    const drops = pet[5].length ? '<ul class="petDrops">' + pet[5].map((drop) => {
+      const icon = drop[2] ? '<img class="icon" src="https://wiki.kaetram.com' + esc(drop[2]) + '" alt="" loading="lazy">' : ''
+      return '<li>' + icon + '<a href="' + dropUrl(drop) + '" target="_blank" rel="noopener noreferrer">' + esc(drop[1]) + '</a><span class="petChance">' + fmtChance(drop[4]) + '</span></li>'
+    }).join('') + '</ul>' : '<p class="note petNoDrops">No known mob drops.</p>'
+    const more = pet[3].length > 100 ? '<p class="petMore"><a href="https://wiki.kaetram.com/items/' + pet[0] + '/" target="_blank" rel="noopener noreferrer">See full description on wiki</a></p>' : ''
+    const craft = !pet[7] ? '' : '<h4 class="petDropsHead">Crafted with ' + esc(pet[7][0]) + ' ' + pet[7][1] + '</h4><ul class="petDrops">' + pet[7][2].map((item) => {
+      const icon = item[2] ? '<img class="icon" src="https://wiki.kaetram.com' + esc(item[2]) + '" alt="" loading="lazy">' : ''
+      return '<li>' + icon + '<a href="https://wiki.kaetram.com/items/' + item[0] + '/" target="_blank" rel="noopener noreferrer">' + esc(item[1]) + '</a><span class="petChance">x ' + item[3] + '</span></li>'
+    }).join('') + '</ul>'
+    return '<article class="petCard"><div class="petHead">' + img + '<div><h3><a href="https://wiki.kaetram.com/items/' + pet[0] + '/" target="_blank" rel="noopener noreferrer">' + esc(pet[1]) + '</a></h3><span class="badge elite">' + esc(pet[2]) + '</span></div></div><p class="petDesc">' + esc(pet[3]) + '</p>' + more + '<div class="petDropsWrap">' + craft + '<h4 class="petDropsHead">Dropped by</h4>' + drops + '</div></article>'
+  }
+  const PET_GROUPS = [['Dropped pets', 'Mob and boss drops you can farm any time, plus other pets earnable in the game world.'], ['Purchased pets', 'Bought from in-game shopkeepers and the Pet Keeper.'], ['Life skill pets', 'Rare drops while gathering, with odds that scale with your skill level.'], ['Event pets', 'Halloween, Christmas, Valentine’s, anniversary, summer, and Easter pets.'], ['Unobtainable & exclusive pets', 'Exclusive, former Patreon, store-only, and unobtainable pets.']]
+  /** Render pet cards grouped by category, matching the search filter across name, rarity, description, and drop names. */
+  function renderPets(filter) {
+    const needle = filter.trim().toLowerCase()
+    const matches = (pet) => !needle || (pet[1] + ' ' + pet[2] + ' ' + pet[3] + ' ' + pet[5].map((d) => d[1]).join(' ')).toLowerCase().includes(needle)
+    let out = ''
+    PET_GROUPS.forEach(([title, sub], cat) => {
+      const group = PETS.filter((pet) => pet[6] === cat && matches(pet))
+      if (!group.length) return
+      out += '<section class="petGroup"><h3 class="petGroupTitle">' + title + ' <span>' + group.length + '</span></h3><p class="note petGroupSub">' + sub + '</p><div class="petsGrid">' + group.map(petCard).join('') + '</div></section>'
+    })
+    $('petsGrid').innerHTML = out || '<p class="note">No pets match the current search.</p>'
+  }
+  $('petsSearch').addEventListener('input', () => renderPets($('petsSearch').value))
+  renderPets('')
 })()
 </script>
 <script>
