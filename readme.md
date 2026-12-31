@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Kaetram" width="320">
+  <img src="assets/logo_full.png" alt="Kaetram" width="320">
 </p>
 
 <h1 align="center">Kaetram Keystone</h1>
