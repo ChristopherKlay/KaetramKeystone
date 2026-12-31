@@ -1380,7 +1380,7 @@
             }
 
             init();
-
+        
 ;
             (() => {
                 const $ = (id) => document.getElementById(id);
@@ -1846,7 +1846,7 @@
                 renderDcMobInfo();
                 fillStyles();
             })();
-
+        
 ;
             (() => {
                 const PETS = window.PETS;
@@ -2029,7 +2029,7 @@
                 );
                 renderPets('');
             })();
-
+        
 ;
             (() => {
                 const TREE = [
@@ -2990,7 +2990,7 @@
                 });
                 render();
             })();
-
+        
 ;
             (() => {
                 const ITEMS = [
@@ -5215,4 +5215,4 @@
                 $('rtToggles').addEventListener('change', render);
                 render();
             })();
-
+        
