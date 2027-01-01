@@ -301,6 +301,18 @@
                                     alt=""
                                 />Pet List
                             </button>
+                            <button
+                                type="button"
+                                class="sideLeaf"
+                                data-section="infos"
+                                data-tab="cosmetics"
+                            >
+                                <img
+                                    class="sideIcon"
+                                    src="https://wiki.kaetram.com/sprites/items/gun.png"
+                                    alt=""
+                                />Cosmetics
+                            </button>
                         </div>
                     </div>
                     <div class="sideGroup">
@@ -954,11 +966,28 @@
                         description and artwork up top. Below each pet, the mobs
                         and bosses that can drop it are listed with their drop
                         chance. Pets from vendors, events, gathering, or
-                        lootboxes have no mob drops to list. Pets are grouped
-                        with dropped pets first, then purchased pets, life skill
-                        pets, event pets, and finally unobtainable and exclusive
-                        pets.
+                        lootboxes have no mob drops to list. Use the tabs to
+                        show one group at a time, or stay on All Pets to see
+                        every group below each other.
                     </p>
+                    <div class="tabs" id="petsTabs" aria-label="Pet categories">
+                        <button type="button" data-pet-tab="all" class="active">
+                            All Pets
+                        </button>
+                        <button type="button" data-pet-tab="0">
+                            Dropped pets
+                        </button>
+                        <button type="button" data-pet-tab="1">
+                            Purchased pets
+                        </button>
+                        <button type="button" data-pet-tab="2">
+                            Life skill pets
+                        </button>
+                        <button type="button" data-pet-tab="3">Event pets</button>
+                        <button type="button" data-pet-tab="4">
+                            Unobtainable &amp; exclusive
+                        </button>
+                    </div>
                     <div class="petControls">
                         <div>
                             <label for="petsSearch">Search pets</label
@@ -979,6 +1008,93 @@
                             so a pet with no listed drops may still be
                             obtainable from a mob whose table this site does not
                             track.
+                        </p>
+                    </div>
+                </section>
+
+                <section id="cosmeticsView" aria-label="Cosmetics" hidden>
+                    <h2>Cosmetics</h2>
+                    <p class="note">
+                        Every non-pet cosmetic in the Cosmetic Bank (466 items),
+                        grouped by the wiki collection and set it belongs to.
+                        Each card shows the item artwork, its slot type
+                        (weapon, outfit, helmet, cape, shield, mount, or
+                        nightcap), and its rarity. Pets are excluded here
+                        because they have their own Pet List page. Former Patreon sets show the Kosmetic Store
+                        bundle price in tokens where the wiki lists one. Click
+                        an item name to open its wiki page for the price and
+                        how to get it. Use the tabs to show one collection at a
+                        time, or stay on All Cosmetics to see every set below
+                        each other.
+                    </p>
+                    <div
+                        class="tabs"
+                        id="cosmeticsTabs"
+                        aria-label="Cosmetic collections"
+                    >
+                        <button
+                            type="button"
+                            data-cos-tab="all"
+                            class="active"
+                        >
+                            All Cosmetics
+                        </button>
+                        <button type="button" data-cos-tab="in-game">
+                            Obtainable in-game
+                        </button>
+                        <button type="button" data-cos-tab="quests">Quests</button>
+                        <button type="button" data-cos-tab="store">
+                            Store Cosmetics
+                        </button>
+                        <button type="button" data-cos-tab="patreon">
+                            Former Patreon
+                        </button>
+                        <button type="button" data-cos-tab="christmas">
+                            Christmas Event
+                        </button>
+                        <button type="button" data-cos-tab="halloween">
+                            Halloween Event
+                        </button>
+                        <button type="button" data-cos-tab="valentines">
+                            Valentine's Event
+                        </button>
+                        <button type="button" data-cos-tab="anniversary">
+                            Anniversary Event
+                        </button>
+                        <button type="button" data-cos-tab="easter-summer">
+                            Easter &amp; Summer
+                        </button>
+                        <button type="button" data-cos-tab="og">OG Balloons</button>
+                        <button type="button" data-cos-tab="nightcaps">
+                            Nightcaps
+                        </button>
+                        <button type="button" data-cos-tab="unobtainium">
+                            Unobtainium
+                        </button>
+                    </div>
+                    <div class="petControls">
+                        <div>
+                            <label for="cosmeticsSearch">Search cosmetics</label
+                            ><input
+                                id="cosmeticsSearch"
+                                type="search"
+                                placeholder="e.g. gun, wings, danbo, gnome"
+                            />
+                        </div>
+                    </div>
+                    <div id="cosmeticsGrid"></div>
+                    <div class="calcDetails calcDisclaimer">
+                        <h3>Disclaimer</h3>
+                        <p>
+                            Cosmetic names, slot types, rarities, collections,
+                            and set bundle prices come from the Kaetram Wiki
+                            Cosmetic Sets database page. Pieces shared by more
+                            than one set are listed once, under their first
+                            set. The token and membership items on the wiki
+                            Misc card are not cosmetics and are left out.
+                            Pets are also left out and appear on the Pet List
+                            page instead. Nightcaps are listed with their wiki
+                            description.
                         </p>
                     </div>
                 </section>
@@ -1439,6 +1555,7 @@
         <script src="data/embedded-data.js"></script>
         <script src="data/mobs.js"></script>
         <script src="data/pets.js"></script>
+        <script src="data/cosmetics.js"></script>
         <script src="app.js"></script>
     </body>
 </html>

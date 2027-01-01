@@ -426,6 +426,9 @@
                 document.getElementById('petsView').hidden = !(
                     activeSection === 'infos' && activeTab === 'pets'
                 );
+                document.getElementById('cosmeticsView').hidden = !(
+                    activeSection === 'infos' && activeTab === 'cosmetics'
+                );
                 document.getElementById('toolkitView').hidden =
                     activeSection === 'home' ||
                     activeSection === 'tools' ||
@@ -459,7 +462,7 @@
                     }
                 }
                 for (const button of document.querySelectorAll(
-                    '.tabs button',
+                    '#combatTabs button, #lifeTabs button',
                 )) {
                     const active =
                         button.dataset.tab === activeTab &&
@@ -477,18 +480,119 @@
                 }
             }
 
-            /** Open a section, optionally selecting one of its data tabs, then render it. */
-            function setView(section, tab) {
+            const HASH_BY_VIEW = {
+                'combat:band1': 'combat',
+                'combat:band2': 'combat41-80',
+                'combat:band3': 'combat81',
+                'combat:special': 'elites',
+                'combat:bosses': 'bosses',
+                'combat:xp': 'xp',
+                'life:life-all': 'life',
+                'life:mining': 'mining',
+                'life:fishing': 'fishing',
+                'life:foraging': 'foraging',
+                'life:lumberjacking': 'lumberjacking',
+                'infos:pets': 'pets',
+                'infos:cosmetics': 'cosmetics',
+                'tools:damage': 'damage',
+                'tools:skills': 'skilltree',
+                'tools:router': 'progression',
+            };
+            const VIEW_BY_HASH = {
+                home: ['home'],
+                overview: ['home'],
+                combat: ['combat', 'band1'],
+                'combat-farming': ['combat', 'band1'],
+                combat40: ['combat', 'band1'],
+                'combat-40': ['combat', 'band1'],
+                'combat-40-and-below': ['combat', 'band1'],
+                band1: ['combat', 'band1'],
+                'combat41-80': ['combat', 'band2'],
+                'combat-41-80': ['combat', 'band2'],
+                band2: ['combat', 'band2'],
+                combat81: ['combat', 'band3'],
+                'combat-81': ['combat', 'band3'],
+                band3: ['combat', 'band3'],
+                elites: ['combat', 'special'],
+                elite: ['combat', 'special'],
+                special: ['combat', 'special'],
+                bosses: ['combat', 'bosses'],
+                boss: ['combat', 'bosses'],
+                xp: ['combat', 'xp'],
+                'xp-farming': ['combat', 'xp'],
+                life: ['life', 'life-all'],
+                'life-skilling': ['life', 'life-all'],
+                'life-skills': ['life', 'life-all'],
+                'life-all': ['life', 'life-all'],
+                mining: ['life', 'mining'],
+                fishing: ['life', 'fishing'],
+                foraging: ['life', 'foraging'],
+                lumberjacking: ['life', 'lumberjacking'],
+                pets: ['infos', 'pets'],
+                'pet-list': ['infos', 'pets'],
+                petlist: ['infos', 'pets'],
+                cosmetics: ['infos', 'cosmetics'],
+                cosmetic: ['infos', 'cosmetics'],
+                damage: ['tools', 'damage'],
+                'damage-calculator': ['tools', 'damage'],
+                calculator: ['tools', 'damage'],
+                skilltree: ['tools', 'skills'],
+                'skill-tree': ['tools', 'skills'],
+                'skill-tree-planner': ['tools', 'skills'],
+                skills: ['tools', 'skills'],
+                planner: ['tools', 'skills'],
+                progression: ['tools', 'router'],
+                'progression-guide': ['tools', 'router'],
+                router: ['tools', 'router'],
+                guide: ['tools', 'router'],
+            };
+            /** Hash name for a section and tab, with home for the overview page. */
+            function hashForView(section, tab) {
+                if (section === 'home') return 'home';
+                return HASH_BY_VIEW[section + ':' + tab] || 'home';
+            }
+            /** Section and tab named by a URL hash, with null for an unknown hash and the home view for an empty one. */
+            function viewForHash(hash) {
+                let key = hash.replace(/^#\/?/, '').trim().toLowerCase();
+                try {
+                    key = decodeURIComponent(key);
+                } catch {
+                    // Keep the raw hash text when it is not valid encoding.
+                }
+                if (!key) return ['home'];
+                return VIEW_BY_HASH[key] || null;
+            }
+            /** Apply the view named by the URL hash on load and on history navigation, without pushing a new history entry. */
+            function applyHashView() {
+                const view = viewForHash(window.location.hash);
+                if (!view) return;
+                const section = view[0];
+                const tab = view[1];
+                if (section === activeSection && (!tab || tab === activeTab))
+                    return;
+                setView(section, tab, false);
+            }
+
+            /** Open a section, optionally selecting one of its data tabs, then render it and update the URL hash for sharing. */
+            function setView(section, tab, updateHash = true) {
                 activeSection = section;
                 if (tab) activeTab = tab;
                 nextFooterQuote();
                 syncViewUi();
                 render();
+                if (updateHash) {
+                    const target =
+                        '#' + hashForView(section, tab || activeTab);
+                    if (window.location.hash !== target) {
+                        window.history.pushState(null, '', target);
+                    }
+                }
                 window.scrollTo({ top: 0 });
                 for (const id of [
                     'homeView',
                     'toolsView',
                     'petsView',
+                    'cosmeticsView',
                     'skillView',
                     'routerView',
                     'tableWrap',
@@ -513,7 +617,10 @@
                         LIFE_TABS.includes(activeTab) ? activeTab : 'life-all',
                     );
                 } else if (section === 'infos') {
-                    setView('infos', 'pets');
+                    setView(
+                        'infos',
+                        activeTab === 'cosmetics' ? 'cosmetics' : 'pets',
+                    );
                 } else if (section === 'tools') {
                     setView('tools', 'damage');
                 } else {
@@ -1247,7 +1354,7 @@
                     });
                 }
                 for (const button of document.querySelectorAll(
-                    '.tabs button',
+                    '#combatTabs button, #lifeTabs button',
                 )) {
                     button.addEventListener('click', () => {
                         setView(
@@ -1377,6 +1484,9 @@
                     document.getElementById('statusLine').textContent =
                         `Showing snapshot prices built ${EMBEDDED_DATA.generatedAt}. Use Refresh live prices to fetch current offers for this view.`;
                 }
+                window.addEventListener('hashchange', applyHashView);
+                window.addEventListener('popstate', applyHashView);
+                applyHashView();
             }
 
             init();
@@ -1850,6 +1960,7 @@
 ;
             (() => {
                 const PETS = window.PETS;
+                let petTab = 'all';
                 const $ = (id) => document.getElementById(id);
                 /** Escape text for HTML content. */
                 function esc(text) {
@@ -2005,6 +2116,7 @@
                             .includes(needle);
                     let out = '';
                     PET_GROUPS.forEach(([title, sub], cat) => {
+                        if (petTab !== 'all' && cat !== Number(petTab)) return;
                         const group = PETS.filter(
                             (pet) => pet[6] === cat && matches(pet),
                         );
@@ -2027,10 +2139,189 @@
                 $('petsSearch').addEventListener('input', () =>
                     renderPets($('petsSearch').value),
                 );
+                for (const button of document.querySelectorAll(
+                    '#petsTabs button',
+                )) {
+                    button.addEventListener('click', () => {
+                        petTab = button.dataset.petTab;
+                        for (const tabButton of document.querySelectorAll(
+                            '#petsTabs button',
+                        )) {
+                            tabButton.classList.toggle(
+                                'active',
+                                tabButton === button,
+                            );
+                        }
+                        renderPets($('petsSearch').value);
+                    });
+                }
                 renderPets('');
             })();
-        
-;
+
+            (() => {
+                const COSMETICS = window.COSMETICS;
+                let cosTab = 'all';
+                const $ = (id) => document.getElementById(id);
+                /** Escape text for HTML content. */
+                function esc(text) {
+                    return String(text)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                }
+                /** Display label for a rarity key such as patreon_pet. */
+                function rarityLabel(rarity) {
+                    return rarity
+                        .split('_')
+                        .map(
+                            (word) =>
+                                word.charAt(0).toUpperCase() + word.slice(1),
+                        )
+                        .join(' ');
+                }
+                /** Tab key for a wiki collection. Subscriber months share the Former Patreon tab, and Easter and Summer share one tab. */
+                function cosCategory(collection) {
+                    if (collection.startsWith('Subscriber')) return 'patreon';
+                    if (collection === 'Obtainable In-game') return 'in-game';
+                    if (collection === 'Quests') return 'quests';
+                    if (collection === 'Store Cosmetics') return 'store';
+                    if (collection === 'Christmas Event') return 'christmas';
+                    if (collection === 'Halloween Event') return 'halloween';
+                    if (collection === "Valentine's Event")
+                        return 'valentines';
+                    if (collection === 'Anniversary Event')
+                        return 'anniversary';
+                    if (
+                        collection === 'Easter Event' ||
+                        collection === 'Summer Event'
+                    )
+                        return 'easter-summer';
+                    if (collection === 'OG Balloons') return 'og';
+                    if (collection === 'Nightcaps') return 'nightcaps';
+                    return 'unobtainium';
+                }
+                /** HTML for one cosmetic card, with artwork, wiki link, kind and rarity badges, and a description for nightcaps. */
+                function cosCard(item) {
+                    const img = item[4]
+                        ? '<img class="petImg" src="https://wiki.kaetram.com' +
+                          esc(item[4]) +
+                          '" alt="" loading="lazy">'
+                        : '';
+                    const desc = item[8]
+                        ? '<p class="petDesc">' + esc(item[8]) + '</p>'
+                        : '';
+                    return (
+                        '<article class="petCard"><div class="petHead">' +
+                        img +
+                        '<div><h3><a href="https://wiki.kaetram.com/items/' +
+                        item[0] +
+                        '/" target="_blank" rel="noopener noreferrer">' +
+                        esc(item[1]) +
+                        '</a></h3><span class="badge elite">' +
+                        esc(item[2]) +
+                        '</span> <span class="badge">' +
+                        esc(rarityLabel(item[3])) +
+                        '</span></div></div>' +
+                        desc +
+                        '</article>'
+                    );
+                }
+                /** Render cosmetic cards grouped by set, matching the active tab and the search filter across name, kind, rarity, collection, set, and description. */
+                function renderCosmetics(filter) {
+                    const needle = filter.trim().toLowerCase();
+                    const groups = new Map();
+                    for (const item of COSMETICS || []) {
+                        if (item[2] === 'Pet') continue;
+                        if (
+                            cosTab !== 'all' &&
+                            cosCategory(item[5]) !== cosTab
+                        )
+                            continue;
+                        if (
+                            needle &&
+                            !(
+                                item[1] +
+                                ' ' +
+                                item[2] +
+                                ' ' +
+                                rarityLabel(item[3]) +
+                                ' ' +
+                                item[5] +
+                                ' ' +
+                                item[6] +
+                                ' ' +
+                                item[8]
+                            )
+                                .toLowerCase()
+                                .includes(needle)
+                        )
+                            continue;
+                        const key = item[5] + '\x00' + item[6];
+                        if (!groups.has(key)) {
+                            groups.set(key, {
+                                collection: item[5],
+                                set: item[6],
+                                bundle: item[7],
+                                rows: [],
+                            });
+                        }
+                        groups.get(key).rows.push(item);
+                    }
+                    let out = '';
+                    for (const group of groups.values()) {
+                        const subParts = [];
+                        if (group.collection !== group.set) {
+                            subParts.push(group.collection);
+                        }
+                        if (group.bundle) {
+                            subParts.push(
+                                'Kosmetic Store bundle ' +
+                                    group.bundle.toLocaleString('en-US') +
+                                    ' tokens',
+                            );
+                        }
+                        out +=
+                            '<section class="petGroup"><h3 class="petGroupTitle">' +
+                            esc(group.set) +
+                            ' <span>' +
+                            group.rows.length +
+                            '</span></h3>' +
+                            (subParts.length
+                                ? '<p class="note petGroupSub">' +
+                                  esc(subParts.join(' · ')) +
+                                  '</p>'
+                                : '') +
+                            '<div class="petsGrid">' +
+                            group.rows.map(cosCard).join('') +
+                            '</div></section>';
+                    }
+                    $('cosmeticsGrid').innerHTML =
+                        out ||
+                        '<p class="note">No cosmetics match the current search.</p>';
+                }
+                $('cosmeticsSearch').addEventListener('input', () =>
+                    renderCosmetics($('cosmeticsSearch').value),
+                );
+                for (const button of document.querySelectorAll(
+                    '#cosmeticsTabs button',
+                )) {
+                    button.addEventListener('click', () => {
+                        cosTab = button.dataset.cosTab;
+                        for (const tabButton of document.querySelectorAll(
+                            '#cosmeticsTabs button',
+                        )) {
+                            tabButton.classList.toggle(
+                                'active',
+                                tabButton === button,
+                            );
+                        }
+                        renderCosmetics($('cosmeticsSearch').value);
+                    });
+                }
+                renderCosmetics('');
+            })();
+
             (() => {
                 const TREE = [
                     {
