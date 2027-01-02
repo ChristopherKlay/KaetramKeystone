@@ -1893,3 +1893,13 @@ html {
     color: var(--gold-secondary);
     font-weight: 400;
 }
+.enchTableWrap {
+    overflow-x: auto;
+    margin-bottom: 1.25rem;
+}
+.enchTableWrap table {
+    min-width: 640px;
+}
+.priceNone {
+    color: var(--text-dim);
+}

@@ -313,6 +313,18 @@
                                     alt=""
                                 />Cosmetics
                             </button>
+                            <button
+                                type="button"
+                                class="sideLeaf"
+                                data-section="infos"
+                                data-tab="enchantments"
+                            >
+                                <img
+                                    class="sideIcon"
+                                    src="https://wiki.kaetram.com/sprites/items/shardt5.png"
+                                    alt=""
+                                />Enchantments
+                            </button>
                         </div>
                     </div>
                     <div class="sideGroup">
@@ -1099,6 +1111,100 @@
                     </div>
                 </section>
 
+                <section
+                    id="enchantmentsView"
+                    aria-label="Enchantments"
+                    hidden
+                >
+                    <h2>Enchantments</h2>
+                    <p class="note">
+                        Every enchantment from the Dec 16, 2026 enchanting
+                        rework (72 rolls, with Prismatic listed under melee
+                        weapons and bows), grouped by the item it rolls on. The level columns show what each
+                        level gives on one piece. The Chance columns show
+                        the pick chance on a successful roll, an equal
+                        share of that item's pool. Melee weapons and bows
+                        show Tier 1 to 4 and Tier 5 separately because
+                        Tier 5 adds Prismatic to the pool. Shard
+                        success and the highest level are capped by the
+                        shard tier, see How enchanting works below the tabs.
+                        Effects that fit several pieces stack across your
+                        gear up to the caps in each section. Data comes from
+                        the
+                        <a
+                            href="https://wiki.kaetram.com/mechanics/enchanting/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >Kaetram Wiki Enchanting page</a
+                        >.
+                    </p>
+                    <div
+                        class="tabs"
+                        id="enchantmentsTabs"
+                        aria-label="Enchantment item categories"
+                    >
+                        <button
+                            type="button"
+                            data-ench-tab="all"
+                            class="active"
+                        >
+                            All Enchantments
+                        </button>
+                        <button type="button" data-ench-tab="Melee weapons">
+                            Melee weapons
+                        </button>
+                        <button type="button" data-ench-tab="Bows">Bows</button>
+                        <button type="button" data-ench-tab="Staffs">
+                            Staffs
+                        </button>
+                        <button type="button" data-ench-tab="Armour">
+                            Armour
+                        </button>
+                        <button type="button" data-ench-tab="Shields">
+                            Shields
+                        </button>
+                        <button type="button" data-ench-tab="Pendants">
+                            Pendants
+                        </button>
+                        <button type="button" data-ench-tab="Rings">Rings</button>
+                        <button type="button" data-ench-tab="Pickaxes">
+                            Pickaxes
+                        </button>
+                        <button type="button" data-ench-tab="Axes">Axes</button>
+                        <button type="button" data-ench-tab="Scythes">
+                            Scythes
+                        </button>
+                        <button type="button" data-ench-tab="Fishing rods">
+                            Fishing rods
+                        </button>
+                    </div>
+                    <div class="petControls">
+                        <div>
+                            <label for="enchantmentsSearch"
+                                >Search enchantments</label
+                            ><input
+                                id="enchantmentsSearch"
+                                type="search"
+                                placeholder="e.g. lifesteal, thorns, double"
+                            />
+                        </div>
+                    </div>
+                    <div id="enchantmentsGrid"></div>
+                    <div class="calcDetails calcDisclaimer">
+                        <h3>Disclaimer</h3>
+                        <p>
+                            Enchantment names, descriptions, level values,
+                            and chances come from the Kaetram Wiki Enchanting
+                            page. Capes, arrows, skins, and cosmetics cannot
+                            be enchanted. Anti-Stun and Splash are retired
+                            and no longer roll, so items already holding
+                            them keep a dead enchantment. Prismatic has no
+                            levels, so its rows span the level columns and
+                            list the version chances in the description.
+                        </p>
+                    </div>
+                </section>
+
                 <section id="routerView" aria-label="Progression Guide" hidden>
                     <h2>Progression Guide</h2>
                     <p class="note">
@@ -1511,7 +1617,10 @@
                     <h2>How estimates work</h2>
                     <p class="note">
                         Market value uses the highest buy offer from the live
-                        Exchange API, reduced by the selected sale tax. Hover an
+                        Exchange API, reduced by the selected sale tax. Items
+                        with no buy offer stay listed with a dash as the
+                        price in market mode and add nothing to per-kill
+                        values until somebody buys them. Hover an
                         item name for its full Exchange order book. NPC value
                         uses 20 percent of the wiki Price, matching selling to
                         the Clerk. Boss GP per kill sums the expected sell value
@@ -1556,6 +1665,7 @@
         <script src="data/mobs.js"></script>
         <script src="data/pets.js"></script>
         <script src="data/cosmetics.js"></script>
+        <script src="data/enchantments.js"></script>
         <script src="app.js"></script>
     </body>
 </html>

@@ -294,14 +294,26 @@
                 return parseFloat(document.getElementById('taxRate').value);
             }
 
-            /** Current sell price for an item under the selected sell method. */
+            /** NPC Clerk value at 20 percent of wiki price, or 0 when the wiki lists no price. */
+            function npcPrice(item) {
+                return item.wikiPrice === null ? 0 : item.wikiPrice * 0.2;
+            }
+
+            /** Current sell price for an item under the selected sell method. Market mode is the top buy offer after tax, and 0 when nobody is buying. The row still lists the item, with a dash as the price. */
             function sellPrice(item) {
                 if (document.getElementById('sellMethod').value === 'npc') {
-                    return item.wikiPrice === null ? 0 : item.wikiPrice * 0.2;
+                    return npcPrice(item);
                 }
                 const live = freshLivePrice(item.slug);
                 const bestBuy = live ? live.bestBuy : item.market.bestBuy;
                 return bestBuy * (1 - taxRate());
+            }
+
+            /** Price table cell HTML. A zero price shows as a muted dash, since there is no buy offer to value the item at in market mode. */
+            function priceCellHtml(price) {
+                return price > 0
+                    ? `<td class="num">${fmt(price)} gp</td>`
+                    : '<td class="num priceNone">-</td>';
             }
 
             /** Current top buy quantity for an item. */
@@ -429,6 +441,9 @@
                 document.getElementById('cosmeticsView').hidden = !(
                     activeSection === 'infos' && activeTab === 'cosmetics'
                 );
+                document.getElementById('enchantmentsView').hidden = !(
+                    activeSection === 'infos' && activeTab === 'enchantments'
+                );
                 document.getElementById('toolkitView').hidden =
                     activeSection === 'home' ||
                     activeSection === 'tools' ||
@@ -494,6 +509,7 @@
                 'life:lumberjacking': 'lumberjacking',
                 'infos:pets': 'pets',
                 'infos:cosmetics': 'cosmetics',
+                'infos:enchantments': 'enchantments',
                 'tools:damage': 'damage',
                 'tools:skills': 'skilltree',
                 'tools:router': 'progression',
@@ -533,6 +549,9 @@
                 petlist: ['infos', 'pets'],
                 cosmetics: ['infos', 'cosmetics'],
                 cosmetic: ['infos', 'cosmetics'],
+                enchantments: ['infos', 'enchantments'],
+                enchantment: ['infos', 'enchantments'],
+                enchanting: ['infos', 'enchantments'],
                 damage: ['tools', 'damage'],
                 'damage-calculator': ['tools', 'damage'],
                 calculator: ['tools', 'damage'],
@@ -593,6 +612,7 @@
                     'toolsView',
                     'petsView',
                     'cosmeticsView',
+                    'enchantmentsView',
                     'skillView',
                     'routerView',
                     'tableWrap',
@@ -619,7 +639,11 @@
                 } else if (section === 'infos') {
                     setView(
                         'infos',
-                        activeTab === 'cosmetics' ? 'cosmetics' : 'pets',
+                        activeTab === 'cosmetics'
+                            ? 'cosmetics'
+                            : activeTab === 'enchantments'
+                              ? 'enchantments'
+                              : 'pets',
                     );
                 } else if (section === 'tools') {
                     setView('tools', 'damage');
@@ -703,7 +727,6 @@
                     const entry = item.bands[activeTab];
                     if (!entry) continue;
                     const price = currentPriceBySlug.get(item.slug) || 0;
-                    if (price <= 0) continue;
                     if (!passesMinQty(item)) continue;
                     if (
                         search &&
@@ -737,7 +760,7 @@
                     html += `<td class="num">${fmt0(row.entry.mobCombatLevel)}</td>`;
                     html += `<td class="num">${fmtPercent(row.entry.chance)}</td>`;
                     html += `<td class="num">${fmt(row.entry.qtyMean)}</td>`;
-                    html += `<td class="num">${fmt(row.price)} gp</td>`;
+                    html += `${priceCellHtml(row.price)}`;
                     html += `<td class="num">${fmt(row.gpPerKill)} gp</td>`;
                     html += `<td class="num">${fmt0(buyQuantity(row.item))}</td></tr>`;
                 }
@@ -753,7 +776,6 @@
                 const byKey = new Map();
                 for (const item of EMBEDDED_DATA.items) {
                     const price = currentPriceBySlug.get(item.slug) || 0;
-                    if (price <= 0) continue;
                     if (!passesMinQty(item)) continue;
                     for (const band of ['band1', 'band2', 'band3']) {
                         const entry = item.bands[band];
@@ -804,7 +826,7 @@
                     html += `<td class="num">${fmt0(row.entry.mobCombatLevel)}</td>`;
                     html += `<td class="num">${fmtPercent(row.entry.chance)}</td>`;
                     html += `<td class="num">${fmt(row.entry.qtyMean)}</td>`;
-                    html += `<td class="num">${fmt(row.price)} gp</td>`;
+                    html += `${priceCellHtml(row.price)}`;
                     html += `<td class="num">${fmt(row.gpPerKill)} gp</td>`;
                     html += `<td class="num">${fmt0(buyQuantity(row.item))}</td></tr>`;
                 }
@@ -950,7 +972,6 @@
                     for (const gathered of item.gathered) {
                         if (gathered.skill !== skillName) continue;
                         const price = currentPriceBySlug.get(item.slug) || 0;
-                        if (price <= 0) continue;
                         if (!passesMinQty(item)) continue;
                         if (
                             search &&
@@ -987,7 +1008,7 @@
                     html += `<tr><td><div class="nameCell">${iconHtml(row.item.iconUrl || row.item.sprite)}<div class="nameText"><a href="${wikiItem}" data-exchange-slug="${row.item.slug}" target="_blank" rel="noopener noreferrer">${esc(row.item.name)}</a></div></div></td>`;
                     html += `<td>${esc(row.gathered.source)}</td>`;
                     html += `<td class="num">${row.gathered.level}</td><td class="num">${row.gathered.xp}</td>`;
-                    html += `<td class="num">${fmt(row.price)} gp</td>`;
+                    html += `${priceCellHtml(row.price)}`;
                     html += `<td class="num">${fmt0(buyQuantity(row.item))}</td>`;
                     const ask = lowestAsk(row.item);
                     html += `<td class="num">${ask === null ? '-' : fmt0(ask) + ' gp'}</td></tr>`;
@@ -2320,6 +2341,273 @@
                     });
                 }
                 renderCosmetics('');
+            })();
+
+            (() => {
+                const ENCHANTMENTS = window.ENCHANTMENTS || [];
+                let enchTab = 'all';
+                const $ = (id) => document.getElementById(id);
+                /** Escape text for HTML content. */
+                function esc(text) {
+                    return String(text)
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;');
+                }
+                const ENCH_CATS = [
+                    [
+                        'Melee weapons',
+                        8,
+                        'Pool of 8 enchantments, plus Prismatic on Tier 5 shards for a pool of 9.',
+                    ],
+                    [
+                        'Bows',
+                        8,
+                        'Pool of 8 enchantments, plus Prismatic on Tier 5 shards for a pool of 9.',
+                    ],
+                    [
+                        'Staffs',
+                        8,
+                        'Pool of 8 enchantments.',
+                    ],
+                    [
+                        'Armour',
+                        null,
+                        'Pools by piece. Helmet 9, Chestplate 7, Leg plates 7, Boots 8.',
+                    ],
+                    [
+                        'Shields',
+                        5,
+                        'Pool of 5 enchantments.',
+                    ],
+                    [
+                        'Pendants',
+                        4,
+                        'Pool of 4 enchantments.',
+                    ],
+                    [
+                        'Rings',
+                        6,
+                        'Pool of 6 enchantments.',
+                    ],
+                    [
+                        'Pickaxes',
+                        5,
+                        'Pool of 5 enchantments.',
+                    ],
+                    [
+                        'Axes',
+                        5,
+                        'Pool of 5 enchantments.',
+                    ],
+                    [
+                        'Scythes',
+                        5,
+                        'Pool of 5 enchantments.',
+                    ],
+                    [
+                        'Fishing rods',
+                        8,
+                        'Pool of 8 enchantments.',
+                    ],
+                ];
+                const SHARDS = [
+                    [
+                        'Tier 1 Shard',
+                        'shard-tier-1',
+                        '/sprites/items/shardt1.png',
+                        '6%',
+                        'Level 1 only',
+                    ],
+                    [
+                        'Tier 2 Shard',
+                        'shard-tier-2',
+                        '/sprites/items/shardt2.png',
+                        '13%',
+                        'Levels 1 to 2',
+                    ],
+                    [
+                        'Tier 3 Shard',
+                        'shard-tier-3',
+                        '/sprites/items/shardt3.png',
+                        '20%',
+                        'Levels 1 to 3',
+                    ],
+                    [
+                        'Tier 4 Shard',
+                        'shard-tier-4',
+                        '/sprites/items/shardt4.png',
+                        '27%',
+                        'Levels 1 to 4',
+                    ],
+                    [
+                        'Tier 5 Shard',
+                        'shard-tier-5',
+                        '/sprites/items/shardt5.png',
+                        '34%',
+                        'Levels 1 to 5, plus Prismatic',
+                    ],
+                    [
+                        'Cleansing Shard',
+                        'cleansing-shard',
+                        '/sprites/items/shardtfailed.png',
+                        'Never enchants',
+                        'Wipes enchantments, or dismantles a plain item for 1 to 5 shards',
+                    ],
+                ];
+                /** Equal share text for a pool of that size, as 1 in N plus a percentage. */
+                function poolText(pool) {
+                    const pct = Math.round((1000 / pool)) / 10;
+                    return '1 in ' + pool + ' (' + pct + '%)';
+                }
+                /** Chance cells HTML for one row. Melee weapons and bows get separate Tier 1 to 4 and Tier 5 cells because Tier 5 adds Prismatic to the pool, taking every roll from 1 in 8 to 1 in 9. Prismatic itself cannot roll below Tier 5. Every other pool gets one cell, since its chance is the same at every tier. */
+                function chanceCellsHtml(cat, pool, row) {
+                    if (cat[0] === 'Melee weapons' || cat[0] === 'Bows') {
+                        if (row[1] === 'Prismatic')
+                            return (
+                                '<td class="num">Cannot roll</td>' +
+                                '<td class="num">' +
+                                poolText(9) +
+                                '</td>'
+                            );
+                        return (
+                            '<td class="num">' +
+                            poolText(8) +
+                            '</td><td class="num">' +
+                            poolText(9) +
+                            '</td>'
+                        );
+                    }
+                    return '<td class="num">' + poolText(pool) + '</td>';
+                }
+                /** How enchanting works block with the shard table, slot counts, and extra enchantment rules. */
+                function howItWorksHtml() {
+                    let html =
+                        '<section class="petGroup"><h3 class="petGroupTitle">How enchanting works</h3>';
+                    html +=
+                        '<div class="enchTableWrap"><table><thead><tr><th>Shard</th><th class="num">Success per shard</th><th>Highest level</th></tr></thead><tbody>';
+                    for (const shard of SHARDS) {
+                        html +=
+                            '<tr><td><div class="nameCell"><img class="icon" src="https://wiki.kaetram.com' +
+                            esc(shard[2]) +
+                            '" alt="" loading="lazy"><div class="nameText"><a href="https://wiki.kaetram.com/items/' +
+                            shard[1] +
+                            '/" target="_blank" rel="noopener noreferrer">' +
+                            esc(shard[0]) +
+                            '</a></div></div></td><td class="num">' +
+                            esc(shard[3]) +
+                            '</td><td>' +
+                            esc(shard[4]) +
+                            '</td></tr>';
+                    }
+                    html += '</tbody></table></div>';
+                    html +=
+                        '<p class="note petGroupSub">An item holds 1 enchantment at Common, Uncommon, or Rare rarity, 2 at Epic, Legendary, or Mythical, and 3 at Divine. Event, quest, Patreon, and antique items hold 2. The same enchantment never rolls twice on one item. The first level rolls evenly from 1 up to the shard tier. Each further slot rolls a separate 5.94% chance at another different enchantment and stops at the first miss. Extra levels roll 1 to the shard tier with Tier 1 to 3 shards, 2 to 4 with Tier 4, and 3 to 5 with Tier 5. Every failed Tier 5 shard has a 1 in 21 chance (4.76%) to leave a Cleansing Shard behind.</p>';
+                    html +=
+                        '<p class="note petGroupSub">Tool enchantments work in hand or on the toolbelt, and if more than one tool bonus procs on one gather, one is picked at random. Enchant at the tables in Hell inside the Kingdom of Kaetram and in Mudwich Church, or at an Enchanting Station at home with Medieval Mason membership or above. The item must be out of combat, a single gear piece, and free of enchantments. Auto-Enchant for members uses the same odds and wipes misses automatically. A Wishing Well boost adds 15 to 35 points of success chance by boost level and rolls the first level twice, keeping the higher result.</p>';
+                    return html + '</section>';
+                }
+                /** Table HTML for one enchantment category, with a Fits column for armour, split Tier 1 to 4 and Tier 5 chance columns for melee weapons and bows, and one Chance column for the rest. Prismatic rows span the level columns, since Prismatic has no levels and only rolls from Tier 5 shards. */
+                function enchTableHtml(cat, pool, list) {
+                    const splitChance =
+                        cat[0] === 'Melee weapons' || cat[0] === 'Bows';
+                    let html = '<div class="enchTableWrap"><table><thead><tr>';
+                    html +=
+                        '<th>Enchantment</th><th>What it does</th><th class="num">Lv 1</th><th class="num">Lv 2</th><th class="num">Lv 3</th><th class="num">Lv 4</th><th class="num">Lv 5</th>' +
+                        (pool === null
+                            ? '<th>Fits</th>'
+                            : splitChance
+                              ? '<th class="num">Chance at T1-T4</th><th class="num">Chance at T5</th>'
+                              : '<th class="num">Chance</th>');
+                    html += '</tr></thead><tbody>';
+                    for (const row of list) {
+                        const isPrismatic = row[1] === 'Prismatic';
+                        html +=
+                            '<tr><td><strong>' +
+                            esc(row[1]) +
+                            '</strong></td><td>' +
+                            esc(row[2]) +
+                            '</td>' +
+                            (isPrismatic
+                                ? '<td colspan="5">No levels. Tier 5 shards only.</td>'
+                                : [4, 5, 6, 7, 8]
+                                      .map(
+                                          (i) =>
+                                              '<td class="num">' +
+                                              esc(row[i]) +
+                                              '</td>',
+                                      )
+                                      .join('')) +
+                            (pool === null
+                                ? '<td>' + esc(row[3]) + '</td>'
+                                : chanceCellsHtml(cat, pool, row)) +
+                            '</tr>';
+                    }
+                    return html + '</tbody></table></div>';
+                }
+                /** Render enchantment sections grouped by item category, matching the active tab and the search filter across name, description, category, fits, and level values. */
+                function renderEnchantments(filter) {
+                    const needle = filter.trim().toLowerCase();
+                    const matches = (row) =>
+                        !needle ||
+                        (
+                            row[0] +
+                            ' ' +
+                            row[1] +
+                            ' ' +
+                            row[2] +
+                            ' ' +
+                            row[3] +
+                            ' ' +
+                            row.slice(4).join(' ')
+                        )
+                            .toLowerCase()
+                            .includes(needle);
+                    let out = '';
+                    if (enchTab === 'all' && !needle)
+                        out += howItWorksHtml();
+                    for (const cat of ENCH_CATS) {
+                        if (enchTab !== 'all' && cat[0] !== enchTab) continue;
+                        const list = ENCHANTMENTS.filter(
+                            (row) => row[0] === cat[0] && matches(row),
+                        );
+                        if (!list.length) continue;
+                        out +=
+                            '<section class="petGroup"><h3 class="petGroupTitle">' +
+                            esc(cat[0]) +
+                            ' <span>' +
+                            list.length +
+                            '</span></h3><p class="note petGroupSub">' +
+                            esc(cat[2]) +
+                            '</p>' +
+                            enchTableHtml(cat, cat[1], list) +
+                            '</section>';
+                    }
+                    $('enchantmentsGrid').innerHTML =
+                        out ||
+                        '<p class="note">No enchantments match the current search.</p>';
+                }
+                $('enchantmentsSearch').addEventListener('input', () =>
+                    renderEnchantments($('enchantmentsSearch').value),
+                );
+                for (const button of document.querySelectorAll(
+                    '#enchantmentsTabs button',
+                )) {
+                    button.addEventListener('click', () => {
+                        enchTab = button.dataset.enchTab;
+                        for (const tabButton of document.querySelectorAll(
+                            '#enchantmentsTabs button',
+                        )) {
+                            tabButton.classList.toggle(
+                                'active',
+                                tabButton === button,
+                            );
+                        }
+                        renderEnchantments($('enchantmentsSearch').value);
+                    });
+                }
+                renderEnchantments('');
             })();
 
             (() => {
@@ -4668,18 +4956,35 @@
                             'Bark',
                             [
                                 ['Oak Bark', 1],
-                                ['Palm Bark', 10],
-                                ['Heliphatit Bark', 15],
-                                ['Aquasillius Bark', 20],
-                                ['Zon Bark', 25],
-                                ['Alkythn Bark', 35],
-                                ['Spruce Bark', 40],
-                                ['Pine Bark', 45],
-                                ['Birch Bark', 50],
-                                ['Ice Palm Bark', 55],
-                                ['Bloodwood Bark', 65],
-                                ['Flastel Bark', 75],
-                                ['Puhrix Bark', 85],
+                                ['Palm Bark', 7],
+                                ['Heliphatit Bark', 12],
+                                ['Aquasillius Bark', 16],
+                                ['Zon Bark', 21],
+                                ['Alkythn Bark', 30],
+                                ['Spruce Bark', 35],
+                                ['Pine Bark', 40],
+                                ['Birch Bark', 45],
+                                ['Ice Palm Bark', 50],
+                                ['Bloodwood Bark', 60],
+                                ['Flastel Bark', 70],
+                                ['Puhrix Bark', 80],
+                                ['Soul Bark', 85],
+                            ],
+                        ],
+                        [
+                            'Boards',
+                            [
+                                ['Oak Board', 1],
+                                ['Palm Board', 10],
+                                ['Heliphatit Board', 15],
+                                ['Aquasillius Board', 20],
+                                ['Zon Board', 28],
+                                ['Alkythn Board', 35],
+                                ['Birch Board', 50],
+                                ['Bloodwood Board', 65],
+                                ['Flastel Board', 75],
+                                ['Puhrix Board', 85],
+                                ['Soul Board', 90],
                             ],
                         ],
                         [
@@ -4723,6 +5028,8 @@
                             [
                                 ['Sawdust', 1],
                                 ['Watermelon Slice', 1],
+                                ['Stick', 1],
+                                ['Paper Lantern', 1],
                                 ['Torch', 3],
                                 ['Wooden Dagger', 5],
                             ],
@@ -4759,6 +5066,7 @@
                         [
                             'Meats',
                             [
+                                ['Raw Sausage', 15],
                                 ['Cooked Beef', 15],
                                 ['Cooked Chicken', 15],
                                 ['Cooked Sausage', 15],
@@ -5008,6 +5316,9 @@
                                 ['Molten Glass', 1],
                                 ['Paper', 1],
                                 ['Glass Shards', 1],
+                                ['Dry Clay', 1],
+                                ['Pot', 10],
+                                ['Small Hook', 20],
                                 ['Shiny Dagger', 30],
                                 ['Coke Coal', 50],
                                 ['Dark Dagger', 55],
@@ -5030,6 +5341,14 @@
                                 ['Emerald', 70],
                                 ['Ruby', 78],
                                 ['Amethyst', 83],
+                            ],
+                        ],
+                        [
+                            'Bricks (chiseling)',
+                            [
+                                ['Stone Brick', 15],
+                                ['Granite Brick', 45],
+                                ['Marble Brick', 75],
                             ],
                         ],
                         [
@@ -5345,6 +5664,15 @@
                                 ['Ethereal Mage Chestplate', 95],
                                 ['Ethereal Mage Legplates', 95],
                                 ['Ethereal Mage Boots', 95],
+                            ],
+                        ],
+                        [
+                            'Boss recipes',
+                            [
+                                ['Frozen Kana Pet', 70],
+                                ['Pure Mana Essence', 95],
+                                ['Phantom Friend', 110],
+                                ['Soul Dragon', 120],
                             ],
                         ],
                     ],
