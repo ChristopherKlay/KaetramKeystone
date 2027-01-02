@@ -266,15 +266,12 @@
                 return Math.round(Number(value)).toLocaleString('en-US');
             }
 
-            /** Format a chance fraction as a percentage with up to six decimals (trailing zeros trimmed), adding the 1-in-N form for tiny drops. */
+            /** Format a chance fraction as a percentage with up to four decimals (trailing zeros trimmed), adding the 1-in-N form for tiny drops. */
             function fmtPercent(chance) {
                 const pct = chance * 100;
                 if (pct === 0) return '0%';
-                const rounded = Number(pct.toFixed(6));
-                const percentText =
-                    rounded === 0
-                        ? `${Number(pct.toPrecision(3)).toLocaleString('en-US', { maximumFractionDigits: 20 })}%`
-                        : `${rounded.toLocaleString('en-US', { maximumFractionDigits: 6 })}%`;
+                const rounded = Number(pct.toFixed(4));
+                const percentText = `${rounded.toLocaleString('en-US', { maximumFractionDigits: 4 })}%`;
                 if (chance > 0 && pct < 0.01)
                     return `<span class="chanceMain">${percentText}</span> <span class="chanceOneIn">(1 in ${Math.round(1 / chance).toLocaleString('en-US')})</span>`;
                 return percentText;
@@ -713,7 +710,7 @@
                 }
                 if (entry.respawn === null && !entry.spawnedOnly)
                     badges.push(
-                        '<span class="badge norespawn">NO RESPAWN LISTED</span>',
+                        '<span class="badge norespawn">UNKNOWN RESPAWN TIME</span>',
                     );
                 return badges.length
                     ? '<div class="nameBadges">' + badges.join(' ') + '</div>'
@@ -814,7 +811,7 @@
                 const rows = [...byKey.values()];
                 sortRows(rows);
                 let html =
-                    '<p class="note">Elite difficulty mobs, mobs that only spawn from another mob or resource with no normal region spawns, and mobs with no respawn delay listed on their wiki page. Spawned-only mobs show their spawner instead of the no-respawn tag.</p>';
+                    '<p class="note">Elite difficulty mobs, mobs that only spawn from another mob or resource with no normal region spawns, and mobs with an unknown respawn time on their wiki page. Spawned-only mobs show their spawner instead of the unknown respawn tag.</p>';
                 html += '<table><thead>';
                 html += headerHtml(SPECIAL_COLUMNS);
                 html += '</tr></thead><tbody>';
